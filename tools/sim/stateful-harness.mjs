@@ -96,13 +96,71 @@ export const BusinessError = class BusinessError extends Error {}
 export const promptAction = { showToast: () => {} }
 export const router = { pushUrl: async () => {}, back: () => {} }
 // 导师服务会 import 网络模块；自检只跑本地检索，不需要真实请求
+// 测试控制：队列里放了响应就走队列，否则保持原行为（HTTP 500）
+export const httpControl = {
+  requests: [],
+  responses: []
+}
+
 export const http = {
   RequestMethod: { POST: 'POST' },
   HttpDataType: { STRING: 0 },
   createHttp: () => ({
-    request: async () => ({ responseCode: 500, result: '{}' }),
+    request: async (url, options) => {
+      httpControl.requests.push({ url, options })
+      if (httpControl.responses.length > 0) {
+        return httpControl.responses.shift()
+      }
+      return { responseCode: 500, result: '{}' }
+    },
     destroy: () => {}
   })
+}
+
+// AssetStoreKit 内存替身：支持 Key 的写入、查询、删除，便于测试“已配置云端”的分支。
+const assetRows = []
+function assetText(value) {
+  return new globalThis.TextDecoder().decode(value)
+}
+const asset = {
+  Tag: { ALIAS: 1, SECRET: 2, ACCESSIBILITY: 3, RETURN_TYPE: 4 },
+  Accessibility: { DEVICE_FIRST_UNLOCKED: 1 },
+  ReturnType: { ALL: 0 },
+  add: async (attributes) => {
+    const alias = assetText(attributes.get(1))
+    const existing = assetRows.findIndex((row) => assetText(row.get(1)) === alias)
+    if (existing >= 0) {
+      assetRows[existing] = attributes
+    } else {
+      assetRows.push(attributes)
+    }
+  },
+  query: async (query) => {
+    const alias = assetText(query.get(1))
+    return assetRows.filter((row) => assetText(row.get(1)) === alias)
+  },
+  remove: async (query) => {
+    const alias = assetText(query.get(1))
+    const before = assetRows.length
+    for (let i = assetRows.length - 1; i >= 0; i--) {
+      if (assetText(assetRows[i].get(1)) === alias) {
+        assetRows.splice(i, 1)
+      }
+    }
+    if (before === assetRows.length) {
+      throw new Error('asset-not-found')
+    }
+  }
+}
+export { asset }
+
+export const util = {
+  TextEncoder: {
+    create: () => ({ encodeInto: (value) => new globalThis.TextEncoder().encode(value) })
+  },
+  TextDecoder: {
+    create: () => ({ decodeToString: (value) => new globalThis.TextDecoder().decode(value) })
+  }
 }
 `
 

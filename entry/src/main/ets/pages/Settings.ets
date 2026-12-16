@@ -107,6 +107,10 @@ struct SettingsPage {
       this.sendTestNotification()
       return
     }
+    if (tag === 'ai') {
+      router.pushUrl({ url: 'pages/AiSettings' })
+      return
+    }
     if (tag === 'replaceplacement') {
       this.restartPlacement()
       return
@@ -556,6 +560,7 @@ struct SettingsPage {
             this.ActionRowLive('dailygoal', '每日目标', 0)
             this.ActionRowLive('notify', '到期复习提醒', 1)
             this.ActionRow('notifytest', '发一条测试通知', '确认通知能到你手上', '')
+            this.ActionRow('ai', 'AI 模型与连接', '配置 Agent 的模型 / API Key / 本地 Ollama', '')
             this.ActionRow('replaceplacement', '重新做诊断', '重测起点，不影响已练记录', '')
           }
           .width('100%')

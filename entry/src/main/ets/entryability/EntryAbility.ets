@@ -2,6 +2,7 @@ import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.Ab
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router, window } from '@kit.ArkUI';
 import { startDataInitialization, StartupResult } from '../services/StartupCoordinator';
+import { loadLlmConfig } from '../services/LlmConfigService';
 
 const DOMAIN = 0x0000;
 
@@ -19,6 +20,10 @@ export default class EntryAbility extends UIAbility {
         result.status, result.message);
     }).catch((err: Error) => {
       hilog.warn(DOMAIN, 'testTag', 'startup data pipeline failed %{public}s', err.message);
+    });
+    // AI 页面需要读取统一配置；这里提前加载一次，异常不影响应用启动
+    loadLlmConfig(this.context).catch((err: Error) => {
+      hilog.warn(DOMAIN, 'testTag', 'load llm config failed %{public}s', err.message);
     });
   }
 

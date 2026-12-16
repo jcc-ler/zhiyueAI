@@ -1,4 +1,6 @@
 import { router } from '@kit.ArkUI'
+import { common } from '@kit.AbilityKit'
+import { loadLlmConfig } from '../services/LlmConfigService'
 import {
   LongSentenceAnalysis,
   SentencePart,
@@ -53,7 +55,19 @@ struct LongSentencePage {
       return
     }
     this.explaining = true
-    const result: LlmResult = await explainLongSentence(this.lastAnalysis)
+    let result: LlmResult
+    try {
+      const context = getContext(this) as common.UIAbilityContext
+      await loadLlmConfig(context)
+      result = await explainLongSentence(this.lastAnalysis)
+    } catch (err) {
+      const error = err as Error
+      result = {
+        text: '生成讲解失败：' + error.message,
+        source: 'error',
+        message: '生成讲解失败'
+      }
+    }
     this.explanation = result.text
     this.explanationSource = result.source
     this.explanationMessage = result.message
@@ -61,7 +75,13 @@ struct LongSentencePage {
   }
 
   private sourceLabel(): string {
-    return this.explanationSource === 'cloud' ? '云端 LLM' : '离线规则'
+    if (this.explanationSource === 'cloud') {
+      return '云端 LLM'
+    }
+    if (this.explanationSource === 'error') {
+      return '生成失败'
+    }
+    return '离线规则'
   }
 
   // 二级页入场/退场：淡入 + 上移，避免"硬切"的突兀感

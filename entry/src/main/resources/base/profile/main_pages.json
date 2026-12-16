@@ -13,6 +13,7 @@
     "pages/ReviewCenter",
     "pages/WeeklyPlan",
     "pages/LongSentence",
-    "pages/Settings"
+    "pages/Settings",
+    "pages/AiSettings"
   ]
 }

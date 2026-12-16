@@ -15,7 +15,11 @@
 import { readFileSync } from 'node:fs'
 import { loadStatefulProject } from './stateful-harness.mjs'
 
-const { modules } = await loadStatefulProject(['services/TutorService.ets', 'config/ModelConfig.ets'])
+const { modules } = await loadStatefulProject([
+  'services/TutorService.ets',
+  'services/LlmConfigService.ets',
+  'config/ModelConfig.ets'
+])
 const Tutor = modules.TutorService
 const payload = JSON.parse(readFileSync('tools/experiment/retrieval-eval.json', 'utf8'))
 const entries = payload.entries

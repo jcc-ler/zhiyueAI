@@ -1138,7 +1138,6 @@ struct Index {
     .alignItems(HorizontalAlign.Start)
   }
 
-  @Builder
   // 今日任务行：本周计划里有今天的知识点就用它当标题/动作，否则退回原来的词汇/语法入口
   @Builder PlannedTaskRow(taskIndex: number, symbol: string, fallbackTitle: string, fallbackDesc: string,
     bgColor: ResourceColor, textColor: ResourceColor) {

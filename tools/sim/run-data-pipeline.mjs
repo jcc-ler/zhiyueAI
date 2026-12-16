@@ -20,6 +20,7 @@ const { modules, stub } = await loadStatefulProject([
   'services/AnswerSubmissionService.ets',
   'services/TutorService.ets',
   'services/LlmClient.ets',
+  'services/LlmConfigService.ets',
   'services/LlmGuard.ets',
   'algorithms/HashUtil.ets',
   'algorithms/ExportFormat.ets',

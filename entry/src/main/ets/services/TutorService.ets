@@ -9,7 +9,8 @@
 import { http } from '@kit.NetworkKit'
 import { KnowledgePoint, KNOWLEDGE_POINTS } from '../models/KnowledgeCatalog'
 import { Exercise, getExercisesForKnowledgePoint } from '../models/ExerciseBank'
-import { MODEL_CONFIG } from '../config/ModelConfig'
+import { chatCompletionsUrl, isAllowedApiBase } from '../config/ModelConfig'
+import { getLlmConfig, isLlmConfigured } from './LlmConfigService'
 import {
   classifyErrorMessage,
   clampInput,
@@ -127,7 +128,7 @@ const TUTOR_SYSTEM_PROMPT: string =
   '涉及例句时给出英文并说明理由。回答控制在 200 字以内，不要使用 Markdown 标题。'
 
 export function isRemoteTutorEnabled(): boolean {
-  return MODEL_CONFIG.apiKey.trim().length > 0
+  return isLlmConfigured()
 }
 
 let exerciseCache: Exercise[] = []
@@ -469,9 +470,10 @@ function describeHttpError(raw: string): string {
 }
 
 async function askRemote(question: string, candidates: TutorCandidate[]): Promise<string> {
-  // P1-08：云端地址必须是 https；请求频率受限，避免连续点击打满额度
-  if (MODEL_CONFIG.apiBase.indexOf('https://') !== 0) {
-    throw new Error('endpoint-not-https')
+  const config = getLlmConfig()
+  // 云端地址必须是 HTTPS（本地回环调试除外）；请求频率受限，避免连续点击打满额度
+  if (!isAllowedApiBase(config.apiBase)) {
+    throw new Error('endpoint-invalid')
   }
   if (!tryAcquireRequestSlot()) {
     const waitMs = msUntilNextRequest()
@@ -479,7 +481,7 @@ async function askRemote(question: string, candidates: TutorCandidate[]): Promis
   }
   const header: Record<string, string> = {
     'Content-Type': 'application/json',
-    'Authorization': 'Bearer ' + MODEL_CONFIG.apiKey
+    'Authorization': 'Bearer ' + config.apiKey
   }
   // P1-08：把检索到的完整证据（题干/选项/答案/解析）一起给模型，
   // 并要求资料不足时明确说不确定，避免编造不存在的考点。
@@ -515,7 +517,7 @@ async function askRemote(question: string, candidates: TutorCandidate[]): Promis
     { role: 'user', content: question }
   ]
   const payload: ChatPayload = {
-    model: MODEL_CONFIG.model,
+    model: config.model,
     temperature: 0.4,
     messages: messages
   }
@@ -530,7 +532,7 @@ async function askRemote(question: string, candidates: TutorCandidate[]): Promis
       connectTimeout: 15000,
       readTimeout: 30000
     }
-    const response = await client.request(MODEL_CONFIG.apiBase + '/chat/completions', options)
+    const response = await client.request(chatCompletionsUrl(config.apiBase), options)
 
     const raw = String(response.result)
     if (response.responseCode < 200 || response.responseCode >= 300) {
@@ -579,7 +581,7 @@ export async function askTutor(question: string): Promise<TutorReply> {
       const error = err as Error
       const info = classifyErrorMessage(error.message)
       lastMessage = info.message
-      console.warn(sanitizeLog('AI 导师云端调用失败：' + error.message, MODEL_CONFIG.apiKey))
+      console.warn(sanitizeLog('AI 导师云端调用失败：' + error.message, getLlmConfig().apiKey))
       if (!info.retryable || attempt >= LLM_MAX_ATTEMPTS - 1) {
         break
       }

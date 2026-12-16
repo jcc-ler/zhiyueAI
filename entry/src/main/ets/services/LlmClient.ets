@@ -11,6 +11,8 @@
 
 import { http } from '@kit.NetworkKit'
 import { LongSentenceAnalysis } from '../algorithms/LongSentenceParser'
+import { chatCompletionsUrl, isAllowedApiBase } from '../config/ModelConfig'
+import { getLlmConfig } from './LlmConfigService'
 import {
   classifyErrorMessage,
   clampInput,
@@ -34,13 +36,8 @@ export interface LlmResult {
   message: string
 }
 
-export const LLM_CONFIG: LlmConfig = {
-  endpoint: '',
-  apiKey: '',
-  model: 'gpt-4o-mini'
-}
-
-export function isCloudConfigured(config: LlmConfig = LLM_CONFIG): boolean {
+/** 可注入的适配器接口；真实运行时的默认值来自统一的 LlmConfigService。 */
+export function isCloudConfigured(config: LlmConfig): boolean {
   return config.endpoint.length > 0 && config.apiKey.length > 0 &&
     config.model.length > 0
 }
@@ -164,11 +161,11 @@ async function cloudExplain(
       message: '未配置云端 API，使用离线规则讲解'
     }
   }
-  if (config.endpoint.indexOf('https://') !== 0) {
+  if (!isAllowedApiBase(config.endpoint)) {
     return {
       text: fallback,
       source: 'offline',
-      message: '云端地址必须是 https，已使用离线规则讲解'
+      message: '云端地址不合法，已使用离线规则讲解'
     }
   }
 
@@ -205,9 +202,18 @@ async function cloudExplain(
   }
 }
 
+function activeLongSentenceConfig(): LlmConfig {
+  const runtime = getLlmConfig()
+  return {
+    endpoint: runtime.apiBase.length > 0 ? chatCompletionsUrl(runtime.apiBase) : '',
+    apiKey: runtime.apiKey,
+    model: runtime.model
+  }
+}
+
 export async function explainLongSentence(
   analysis: LongSentenceAnalysis,
-  config: LlmConfig = LLM_CONFIG
+  config?: LlmConfig
 ): Promise<LlmResult> {
-  return cloudExplain(analysis, config)
+  return cloudExplain(analysis, config !== undefined ? config : activeLongSentenceConfig())
 }

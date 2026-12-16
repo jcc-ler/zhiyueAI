@@ -22,6 +22,7 @@ import {
   getAllKnowledgePointIds,
   getKnowledgePointName,
   getKnowledgePointIdsByGoal,
+  KnowledgeDomain,
   VOCAB_ACADEMIC_CORE
 } from '../models/KnowledgeCatalog'
 import { Exercise, getExerciseById } from '../models/ExerciseBank'
@@ -33,6 +34,7 @@ import {
 import { getBKTStates } from '../algorithms/BKTService'
 import {
   PracticePlan,
+  PlanOptions,
   ScheduledExercise,
   planSession,
   rankWrongCandidates,
@@ -165,6 +167,51 @@ export async function buildPracticePlan(
     strategy: 'expected-gain',
     allowedKnowledgePointIds: allowed
   })
+}
+
+/**
+ * Agent 生成的练习处方：受控题量 + 可选领域，复用同一套 EGS 约束。
+ * 用户在 Agent 对话里确认后，Practice 页用同一个请求重新生成题目，
+ * 保证“Agent 说 3 题语法，进入练习也是 3 题语法”。
+ */
+export interface AgentPracticeRequest {
+  itemCount: number
+  // '' = 不限制；'grammar' / 'vocabulary'
+  domain: string
+}
+
+export async function buildAgentPracticePlan(
+  context: common.UIAbilityContext,
+  request: AgentPracticeRequest
+): Promise<PracticePlan> {
+  const ids = getAllKnowledgePointIds()
+  const states = await getBKTStates(context, ids)
+  const exposures = await loadExposures(context)
+  const goal = await loadLearningGoal(context)
+  let allowed: string[] = getKnowledgePointIdsByGoal(goal)
+  if (allowed.length < 3) {
+    allowed = ids
+  }
+
+  let itemCount = Math.round(request.itemCount)
+  if (!Number.isFinite(itemCount) || itemCount < 1) {
+    itemCount = 1
+  }
+  if (itemCount > 10) {
+    itemCount = 10
+  }
+
+  const options: PlanOptions = {
+    itemCount: itemCount,
+    strategy: 'expected-gain',
+    allowedKnowledgePointIds: allowed
+  }
+  if (request.domain === 'grammar') {
+    options.domain = 'grammar' as KnowledgeDomain
+  } else if (request.domain === 'vocabulary') {
+    options.domain = 'vocabulary' as KnowledgeDomain
+  }
+  return planSession(states, exposures, options)
 }
 
 /**
@@ -613,6 +660,21 @@ export function requestFreePractice(request: FreePracticeRequest): void {
 export function consumeFreePracticeRequest(): FreePracticeRequest | undefined {
   const request = pendingFreeRequest
   pendingFreeRequest = undefined
+  return request
+}
+
+let pendingAgentRequest: AgentPracticeRequest | undefined = undefined
+
+export function requestAgentPractice(request: AgentPracticeRequest): void {
+  pendingAgentRequest = {
+    itemCount: request.itemCount,
+    domain: request.domain
+  }
+}
+
+export function consumeAgentPracticeRequest(): AgentPracticeRequest | undefined {
+  const request = pendingAgentRequest
+  pendingAgentRequest = undefined
   return request
 }
 

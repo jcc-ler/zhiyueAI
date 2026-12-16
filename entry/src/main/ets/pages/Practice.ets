@@ -42,6 +42,7 @@ import {
   ScheduledExercise
 } from '../algorithms/AdaptiveExerciseScheduler'
 import {
+  buildAgentPracticePlan,
   buildFreePracticePlan,
   buildGrammarPlan,
   buildPracticePlan,
@@ -49,9 +50,11 @@ import {
   buildWrongBookPlan,
   buildTargetedPracticePlan,
   clearPracticeSessionState,
+  consumeAgentPracticeRequest,
   consumeFreePracticeRequest,
   consumePracticeMode,
   requestPracticeMode,
+  AgentPracticeRequest,
   FreePracticeRequest,
   loadPracticeSessionState,
   savePracticeRecord,
@@ -124,6 +127,8 @@ struct Practice {
   private sessionStartAt: number = 0
   // 第一次进入时消费入口模式；"再练一组"沿用当前模式
   private planLoaded: boolean = false
+  // Agent 约定的题量/领域；"再练一组"时复用，保证题单口径一致
+  private activeAgentRequest: AgentPracticeRequest | undefined = undefined
   private scroller: Scroller = new Scroller()
 
   aboutToAppear(): void {
@@ -155,6 +160,16 @@ struct Practice {
       // 自由练习的模块/题量/难度通过模块级请求传递，与 mode 分开消费
       const freeRequest: FreePracticeRequest | undefined =
         this.planLoaded ? undefined : consumeFreePracticeRequest()
+      let agentRequest: AgentPracticeRequest | undefined = undefined
+      if (mode === 'agent') {
+        agentRequest = this.planLoaded
+          ? this.activeAgentRequest
+          : consumeAgentPracticeRequest()
+        if (agentRequest === undefined) {
+          agentRequest = { itemCount: 6, domain: '' }
+        }
+        this.activeAgentRequest = agentRequest
+      }
       this.practiceMode = mode
       this.planLoaded = true
 
@@ -167,6 +182,8 @@ struct Practice {
       let plan: PracticePlan
       if (mode === 'free' && freeRequest !== undefined) {
         plan = await buildFreePracticePlan(context, freeRequest)
+      } else if (mode === 'agent' && agentRequest !== undefined) {
+        plan = await buildAgentPracticePlan(context, agentRequest)
       } else if (mode.indexOf('target:') === 0) {
         const targetId = mode.substring(7)
         plan = await buildTargetedPracticePlan(context, targetId, 4)

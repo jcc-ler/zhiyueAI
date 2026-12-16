@@ -1,10 +1,13 @@
 # 知跃 AI（ZhiYue AI）
 
-> 面向大学四六级的鸿蒙（HarmonyOS / ArkTS）英语学习应用：用 **BKT 知识追踪 + 证据融合（EF-BKT）+ 前置依赖感知的自适应题目调度**，
-> 把"推荐知识点"升级为"直接安排今天该做的题"。
+> 版本 v1.2.0　｜　HarmonyOS NEXT 应用  
+> 面向大学四六级备考的 **Agentic 自适应学习应用**：AI 学伴先理解你的目标，再调用 BKT 学习画像、错题、到期复习、今日计划和题库工具，
+> 给出“今天做哪几题、为什么、做完有没有效果”；模型不可用或断网时可回退本地工具。
 >
 > 题库 **482 道**、**11 个练习模块**（4 个语法模块 + 6 本词书 + 我的题库）、**130 个词**；
-> 支持自由选题、粘贴 JSON 导入自有题库，并用鸿蒙**服务卡片**把"今日处方"放到桌面。
+> 支持自由选题、粘贴 JSON 导入自有题库，并用鸿蒙**服务卡片 / 系统通知 / TTS / 安全存储**把学习入口和凭据放回系统能力。
+
+![Agent 云端规划](docs/screenshots/agent_cloud_plan.jpeg)
 
 ![首页](docs/screenshots/home.jpeg)
 
@@ -17,6 +20,8 @@
 
 | 能力 | 实现位置 | 说明 |
 | --- | --- | --- |
+| **学习 Agent** | `services/AgentService.ets` + `AgentPlanner.ets` + `AgentTools.ets` + `pages/Tutor.ets` | 意图→规划→白名单工具（画像/错题/到期复习/今日计划/题库/排题）→结果→可执行动作；支持多轮上下文；展示执行轨迹、来源和一致性护栏 |
+| **真实 LLM 配置** | `services/LlmConfigService.ets` + `config/ModelConfig.ets` + `pages/AiSettings.ets` | OpenAI 兼容接口；App 内配置 Base URL/模型/Key；支持 DeepSeek 或本机 Ollama；Key 存 AssetStoreKit；无 Key/断网自动回退 |
 | 知识追踪 | `algorithms/BKTService.ets` | 标准 BKT 四参数模型，按知识点独立标定参数 |
 | 证据融合 | `algorithms/EvidenceModel.ets` | 对错 + 作答时长 + 难度，β=0.7 的对数几率修正；无信号时退化为标准 BKT |
 | 冷启动诊断 | `algorithms/PlacementSelector.ets` + `pages/Placement.ets` | 6 道自适应题，优先测 p≈0.5 的知识点，结果直接写入 BKT |
@@ -42,6 +47,7 @@
 | 错题本 | `pages/WrongBook.ets` | 答错自动收录、答对自动移出，一键重做（复用练习页） |
 | 统一数据 | `services/LearningDataService.ets` | 单词/语法/智能练习写入同一条事件流 |
 | 算法自检 | `algorithms/AlgorithmSelfTest.ets` | 97 项断言，覆盖数学、证据融合、诊断、测评、调度、记忆模型、图谱布局、词汇聚合 |
+| Agent 编排自检 | `tools/sim/run-agent.mjs` | 32 项断言，覆盖本地/云端规划、约束继承、白名单工具、真实工具调用、HTTP 协议替身、动作一致性 |
 
 ## 界面
 
@@ -95,8 +101,16 @@
 | --- | --- |
 | ![今日任务](docs/screenshots/home_tasks.jpeg) | ![跳过](docs/screenshots/practice_skip.jpeg) |
 
-> 新增的「自由练习 / 我的题库 / 服务卡片」三处界面尚未重拍截图（原截图集为上一版）。
-> 答辩前建议在真机补拍：模块多选页、导入题库校验结果、桌面 2×2 卡片。
+> 2026-12-16 已重拍/补充 Agent 对话、AI 模型设置、真实模型连接、离线降级、练习反馈、系统通知截图；
+> 「自由练习 / 我的题库 / 服务卡片」三处界面本轮未重新逐页走查，答辩前应按 [`测试与验证.md`](docs/测试与验证.md) 的设备清单补测或现场演示。
+
+| Agent 云端规划与护栏 | 3 题语法约束 → 练习 |
+| --- | --- |
+| ![Agent 规划](docs/screenshots/agent_cloud_plan.jpeg) | ![Agent 多轮约束](docs/screenshots/agent_multiturn_grammar.jpeg) |
+
+| 真实模型连接 | 离线降级 |
+| --- | --- |
+| ![模型连接](docs/screenshots/ai_settings_test_ok.jpeg) | ![离线降级](docs/screenshots/agent_offline_fallback.jpeg) |
 
 ## 目录结构
 
@@ -117,9 +131,16 @@ entry/src/main/ets/
 │   ├── LearningModels.ets             # 统一数据模型（含会话快照）
 │   └── VocabularyData.ets             # 6 本词书、130 词、词书聚合
 ├── services/
+│   ├── AgentPlanner.ets               # 意图/工具计划、约束继承、白名单与护栏（纯函数）
+│   ├── AgentTools.ets                 # 画像/错题/到期/今日计划/题库/排题 6 个本地工具
+│   ├── AgentService.ets               # Agent 回合编排、云端规划/回答、降级与动作
+│   ├── LlmConfigService.ets           # 运行时模型配置 + AssetStoreKit 密钥
+│   ├── LlmGuard.ets                   # 限流、错误分类、日志脱敏
+│   ├── TutorService.ets               # 题库检索 RAG 与旧版答疑回退
+│   ├── LlmClient.ets                  # 长难句 LLM 适配器
 │   ├── LearningDataService.ets        # 学习事件流与统计
 │   ├── PlacementService.ets           # 诊断测评状态
-│   ├── PracticeService.ets            # 处方/自由练习生成、曝光、历史、断点续做
+│   ├── PracticeService.ets            # 处方/Agent 处方/自由练习、曝光、历史、断点续做
 │   ├── ContentPackService.ets         # 自定义题库 JSON 校验、导入、持久化
 │   └── WidgetSync.ets                 # 服务卡片快照与推送
 ├── entryformability/
@@ -128,6 +149,8 @@ entry/src/main/ets/
 │   └── WidgetCard.ets                 # 2×2 今日处方卡片
 └── pages/
     ├── Index.ets                      # 首页：今日处方 + 任务 + 自由练习入口
+    ├── Tutor.ets                      # AI 学习 Agent：执行轨迹 + 来源 + 动作
+    ├── AiSettings.ets                 # 统一模型配置 / 测试连接 / 清除 Key
     ├── ModulePractice.ets             # 自由练习：模块多选 + 题量/难度 + 导入题库
     ├── Placement.ets                  # 冷启动诊断：6 题定位起点
     ├── Practice.ets                   # 智能/语法/错题/自由：处方理由 → 答题 → 掌握度变化
@@ -138,6 +161,33 @@ entry/src/main/ets/
     ├── LearningReport.ets             # 学习画像与算法诊断
     └── Profile.ets                    # 个人主页：学习历程、成就、数据管理
 ```
+
+## Agent 一条链
+
+```
+用户目标 / 追问
+   │
+   ▼
+云端 LLM（JSON 工具计划） ──失败/无 Key──► 本地规则规划
+   │
+   ▼
+白名单校验 + 用户约束校正（题量/范围）+ 必要工具补齐
+   │
+   ├─ learning_profile（BKT 画像）
+   ├─ wrong_questions（错题本）
+   ├─ pending_reviews（到期复习）
+   ├─ today_plan（今日焦点）
+   ├─ search_questions（题库检索）
+   └─ propose_practice（EGS 排题预览）
+   │
+   ▼
+云端回答 → 一致性护栏（题量/重点/动作） → 必要时本地结果整理
+   │
+   ▼
+界面展示来源 + 执行轨迹 + 依据 + 「开始练习 / 错题重做 / 复习」动作
+```
+
+模型不能直接写 BKT、改错题或替用户跳页；“开始练习”必须由用户点击确认。无 API Key、网络错误、非法 JSON、模型回答不满足本轮约束时，结果都可降级为本地工具。
 
 ## 算法一图流
 
@@ -194,7 +244,7 @@ z(t) = clamp(log2(实际时长 / 预期时长), -1, 1)
 ## 构建与运行
 
 环境：DevEco Studio（本机为 HarmonyOS 7.0.0 / API 26，SDK 位于 `D:\Dev code\DevEco Studio\sdk`）。
-**一条命令完成「算法自检 + 构建」**（自检不过就不构建）：
+**一条命令完成「算法 / 提交链 / 数据管线 / 检索 / Agent 自检 + 构建」**（自检不过就不构建）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\build-check.ps1
@@ -213,6 +263,8 @@ $env:Path="$env:JAVA_HOME\bin;$env:Path"
 
 产物：`entry/build/default/outputs/default/entry-default-signed.hap`
 
+**签名配置**：仓库里的 `build-profile.json5` 不含签名口令；本机签名配置放在被忽略的 `build-profile.local.json5` 中，`build-check.ps1` 构建前临时覆盖、结束后恢复。换机时在 DevEco 重新生成签名即可；不要把 `sign/`、`.p12`、`.p7b`、`.cer` 或 `material` 目录提交到仓库。
+
 安装到模拟器：
 
 ```powershell
@@ -220,6 +272,17 @@ $hdc='D:\Dev code\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe'
 & $hdc -t 127.0.0.1:5555 install -r entry/build/default/outputs/default/entry-default-signed.hap
 & $hdc -t 127.0.0.1:5555 shell aa start -a EntryAbility -b com.zhiyue.app
 ```
+
+## 启用真实 LLM（可选但建议）
+
+模型地址与模型名在 App 内配置，**不要写入源码**：
+
+1. 启动应用 → 底部「导师」→ 右上角「配置」，或「我的 → 设置 → AI 模型与连接」；
+2. 云端：填 Base URL（如 `https://api.deepseek.com/v1`）、模型名（如 `deepseek-chat`）、自己的 API Key；需要接口兼容 OpenAI `/chat/completions`；
+3. 本机模型：电脑运行 Ollama 后执行 `hdc rport tcp:11434 tcp:11434`，使用“本机 Ollama 示例”（Base URL `http://127.0.0.1:11434/v1`，模型名以 `ollama list` 为准）；
+4. 点“测试连接”，再点“保存”。Key 写入 AssetStoreKit；清除 Key 即回本地工具模式。
+
+> 本地 1.5B 模型只用于验证链路，规划/回答质量可能弱于 DeepSeek。无论用哪种模型，无 Key、断网、非法 JSON、回答与工具约束不一致时都会走本地降级/护栏。**不要把 API Key 写进源码、截图或提交记录。**
 
 ## 不开设备也能验证算法
 
@@ -230,6 +293,14 @@ node tools/sim/run-sim.mjs
 该脚本直接用 Node 加载工程里的**真实算法源码**（只把 `@kit.*` 系统模块替换为空实现），
 输出 97 项自检结果 + 一轮完整的"诊断→排题→作答→掌握度变化"仿真 + 6 道冷启动诊断测评演示，
 便于写文档与答辩复现。
+
+Agent 编排自检（不依赖网络；云端 HTTP 响应由测试替身注入）：
+
+```powershell
+node tools/sim/run-agent.mjs
+```
+
+它覆盖真实本地工具调用、多轮约束继承、云端 JSON 计划白名单、强制工具补齐、回答一致性护栏与清除 Key 降级。
 
 模块题库自检（11 个模块的题量、分类与总计）：
 
@@ -295,16 +366,26 @@ powershell -ExecutionPolicy Bypass -File tools\build-check.ps1
 
 ## 文档
 
+**本版本交付文档（优先阅读）**
+
+- [需求文档](docs/需求文档.md)（1-2 页：用户画像、场景、MVP/加分项、验收标准）
+- [选题论证](docs/选题论证.md)（为什么是鸿蒙：分布式取舍、系统级 AI 契合度、生态形态、反方视角）
+- [技术实现说明](docs/技术实现说明.md)（1 页版：架构图、Agent 链路图、V1 状态管理）
+- [测试与验证](docs/测试与验证.md)（设备测试用例、截图、异常边界、复跑命令）
+- [发布准备](docs/发布准备.md)（签名配置、上架文案、图标/截图、权限/隐私、发布清单）
+- [答辩演示脚本](docs/演示脚本.md)（5 分钟 Agent 主线）
+- [答辩速查卡](docs/答辩速查卡.md)（关键数字与必答题）
+- [答辩 PPT](docs/知跃AI答辩.pptx) / [PDF](docs/知跃AI答辩.pdf)
+
+**历史/支撑文档**
+
 - [第二版整改执行记录 2026-12-12](docs/整改执行记录_2026-12-12_v2.md)（阶段检查点/幂等、清理覆盖、启动屏障、快照恢复、RDB 方案、检索评测）
 - [整改执行记录 2026-12-11](docs/整改执行记录_2026-12-11.md)（第一版任务书：P0 提交链、凭据安全、证据分层）
 - [真人实验执行包](docs/真人实验执行包.md)（招募、知情同意、测试脚本、数据导出与分析）
 - [数据存储与 RDB 演进方案](docs/数据存储与RDB演进方案.md)（数据字典、容量基线、表结构与迁移回滚）
 - [算法验证证据分层](docs/算法验证证据分层.md)（L0–L3 证据等级与表述红线）
 - [安全与签名配置说明](docs/安全与签名配置说明.md)（凭据扫描、交付包、换机复现）
-- [答辩 PPT](docs/知跃AI答辩.pptx)（15 页，含实验数据、内容体系、鸿蒙卡片与演示流程）
-- [答辩 PDF](docs/知跃AI答辩.pdf)（PPT 导出，便于预览）
-- [答辩速查卡](docs/答辩速查卡.md)（一页：关键数字、必答题、故障处理）
-- [v1.1.0 升级说明](docs/升级说明_2026-12-09.md)（本次新增 482 题库 / 11 模块 / 服务卡片 / 导入题库）
+- [v1.1.0 升级说明](docs/升级说明_2026-12-09.md)（历史版本：482 题库 / 11 模块 / 服务卡片 / 导入题库）
 - [项目诊断与升级方案](docs/项目诊断与升级方案.md)（现状、18 个断点、三层证据链、修订路线图）
 - [技术方案](docs/技术方案.md)
 - [EF-BKT 实验报告](docs/EF-BKT实验报告.md)（证据融合，三场景 + 置信区间）
@@ -326,15 +407,24 @@ powershell -ExecutionPolicy Bypass -File tools\build-check.ps1
 - EF-BKT 的 β=0.7 目前由仿真标定，时长—掌握度的真实关系仍需真人小样本验证；
   若真实数据不支持，β 可降到 0.3 或关闭，模型会退回标准 BKT。
 - 词汇已扩到 **6 本词书 / 130 词 / 364 道词汇题**，但仍未按 CET-4 词频扩到千级；词书掌握度是聚合值，不是官方词汇量。
-- 题库为内置题 + 本地模板生成 + 自定义导入（482 道），尚未接入云端大模型；
-  生成器可替换（本地模板 / 云端 LLM），校验层不变。
+- 题库为内置题 + 本地模板生成 + 自定义导入（482 道）；题目生成器仍是模板/可插拔实现，**Agent 的真实 LLM 用于意图规划、工具选择和回答，不直接生成入库题目**。
 - 自定义题库必须挂在已有 12 个知识点上；导入题不新增知识点，也不改变图谱结构。
-- 服务卡片需要用户手动添加到桌面；卡片数据每 1 小时或 App 回前台/练习结束时刷新。
+- 服务卡片需要用户手动添加到桌面；卡片数据每小时或 App 回前台/练习结束时刷新。本轮以通知作为系统能力的主验收项，卡片建议答辩前在目标设备再走一遍。
 - 自由练习不替用户做前置替换；若所选模块题量不足，会按实际题量生成并在理由中说明。
-- 诊断测评目前只做一次；重新测评入口尚未做（清除学习数据可重置）。
-- 语法专项复用练习页；未做诊断且前置未就绪时，题单会退化成"补动词基础"的 4 题左右，这是前置策略的正确行为。
+- “设置 → 重新做诊断”可重走 6 题定位；它不会清空已练掌握度，清空数据请用“清除学习数据”。
+- 语法专项复用练习页；未做诊断且前置未就绪时，题单会退化成“补动词基础”的 4 题左右，这是前置策略的正确行为。
+- 真实 LLM 不内置 Key：需在 AI 设置中填自己的 Key 或使用本机 Ollama。无 Key/断网走本地工具；本地 1.5B 模型回答质量有限，未通过一致性校验时由本地结果整理，答辩前建议在目标环境用 DeepSeek 等更强模型复验。
+- 学习状态、BKT、错题、计划保存在本机；启用云端模型后，当前提问和必要的工具结果会发送给模型提供方，**不是“所有数据都不出设备”**。
+- 本版本没有跨设备流转/分布式数据对象；这是主动范围取舍，完整论证见选题论证。
 - EGS 的收益受题库规模限制：语法点各 14 题（含生成）时冷启动平均掌握度 +0.5pt，
   目标达成率下降；难度修正是经验值，需要用实测 p 值替换（见 EGS 实验报告）。
 - PF 的收益依赖"个体遗忘速度确实不同"：仿真里用 +6.6% 复习量换 +3.2pt，
   半衰期估计本身并不比固定 7 天更准；真实数据不支持时应关闭 PF。
 - 掌握度上下限取 1%~99%，避免出现"100% 已掌握"的误导性表述。
+
+## 开发与 AI 使用说明
+
+- 本版本 **v1.2.0** 新增的 Agent 编排、运行时 LLM 配置、安全存储、AI 设置页、Agent 对话界面、相关测试脚本，以及 `docs/需求文档.md`、`docs/选题论证.md`、`docs/技术实现说明.md`、`docs/测试与验证.md`、`docs/发布准备.md`、演示材料和 PPT 修订，由 AI 编程助手辅助完成；
+- 原有 BKT/EF-BKT/EGS/PF、题库、图谱、提交链、数据迁移与多数历史实验结果来自工程既有实现；
+- 提交前请提交者在 commit message / README 中保留 AI 使用范围，并逐项复核关键代码，确保答辩时能解释 Agent 规划、工具白名单、LLM 配置、安全存储和本地降级；
+- 当前工程 Git 历史从基线整理开始记录；更早的开发过程如果另有仓库，应合并保留原始记录，不要用补造的提交时间替代。

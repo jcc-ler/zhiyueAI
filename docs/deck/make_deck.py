@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
 知跃 AI 答辩 PPT 生成脚本
@@ -162,6 +162,41 @@ def notes(slide, content):
     slide.notes_slide.notes_text_frame.text = content
 
 
+def replace_first_run_text(shape, content):
+    p = shape.text_frame.paragraphs[0]
+    if not p.runs:
+        p.add_run()
+    p.runs[0].text = content
+
+
+def reorder_agent_slide(prs):
+    """把 Agent 页从第 12 页移到第 4 页，并重编章节标签与页脚。"""
+    xml_slides = prs.slides._sldIdLst
+    ordered = list(xml_slides)
+    agent = ordered[11]
+    xml_slides.remove(agent)
+    xml_slides.insert(3, agent)
+
+    labels = [
+        "01  /  PROBLEM", "02  /  SYSTEM", "03  /  AGENT", "04  /  EVIDENCE",
+        "05  /  DECISION", "06  /  MEMORY", "07  /  COLD START", "08  /  GENERATION",
+        "09  /  FEEDBACK", "10  /  ENGINEERING", "11  /  DEMO", "12  /  LIMITS",
+        "13  /  CONTENT", "14  /  HARMONY",
+    ]
+    for pos, slide in enumerate(prs.slides, start=1):
+        if pos == 1:
+            continue
+        for shape in slide.shapes:
+            if not shape.has_text_frame or shape.top is None or shape.left is None:
+                continue
+            top = shape.top / 914400
+            left = shape.left / 914400
+            if abs(top - 0.32) < 0.1 and " / " in shape.text:
+                replace_first_run_text(shape, labels[pos - 2])
+            elif abs(top - 7.12) < 0.05 and left > 11:
+                replace_first_run_text(shape, f"{pos:02d}")
+
+
 def chart_style(chart):
     chart.font.name = FONT
     chart.font.size = Pt(10)
@@ -217,7 +252,7 @@ def build():
     prs.slide_height = Inches(H)
     prs.core_properties.title = "知跃 AI · 鸿蒙 AI 教育作品答辩"
     prs.core_properties.author = "知跃 AI 项目组"
-    prs.core_properties.subject = "BKT / EF-BKT / EGS / PF / 题目生成校验"
+    prs.core_properties.subject = "Agentic 学习应用 / LLM 工具调用 / BKT / EF-BKT / EGS / PF"
     blank = prs.slide_layouts[6]
 
     # ---------------------------------------------------------------- 1 cover
@@ -236,31 +271,31 @@ def build():
         ring.line.color.rgb = color
         ring.line.width = Pt(1)
 
-    text(s, 0.85, 0.75, 6.8, 0.3, "HARMONYOS  ·  AI  EDUCATION  ·  CET-4/6  ·  2026", 10.5,
+    text(s, 0.85, 0.75, 6.8, 0.3, "HARMONYOS  ·  AGENTIC AI  ·  CET-4/6  ·  2026", 10.5,
          RGBColor(0x93, 0xB4, 0xF0), True)
     text(s, 0.82, 1.18, 7.0, 1.1, "知跃 AI", 56, WHITE, True)
     text(s, 0.86, 2.35, 7.2, 0.55, "让每一次学习都有进步", 24,
          RGBColor(0xD6, 0xE3, 0xFF))
 
     text(s, 0.86, 3.25, 6.6, 0.9,
-         "把“推荐知识点”推进到“今天做哪几道题、\n为什么是这几道、做完到底会不会了”。",
+         "把“推荐知识点”推进到“Agent 安排今天做哪几道题、\n调用哪些工具、做完到底会不会了”。",
          15, RGBColor(0xB9, 0xC9, 0xE8), False, spacing=1.45)
 
-    tags = [("BKT", BLUE_SOFT, BLUE), ("EF-BKT", TEAL_SOFT, TEAL),
-            ("EGS", AMBER_SOFT, AMBER), ("PF", RED_SOFT, RED)]
+    tags = [("Agent", BLUE_SOFT, BLUE), ("Tools", TEAL_SOFT, TEAL),
+            ("LLM", AMBER_SOFT, AMBER), ("Card", RED_SOFT, RED)]
     tx = 0.88
     for label, fill, color in tags:
         chip(s, tx, 4.55, 0.95, label, color, fill, 10)
         tx += 1.10
 
-    text(s, 0.86, 6.55, 6.8, 0.3, "知跃 AI 项目组  ·  算法 / 前端 / 内容 / 答辩", 10,
+    text(s, 0.86, 6.55, 6.8, 0.3, "知跃 AI 项目组  ·  Agent / 算法 / 前端 / 答辩", 10,
          RGBColor(0x7F, 0x93, 0xB8))
-    text(s, 0.86, 6.88, 6.8, 0.3, "2026.12.09", 10,
+    text(s, 0.86, 6.88, 6.8, 0.3, "2026.12.16", 10,
          RGBColor(0x7F, 0x93, 0xB8))
 
-    phone(s, SHOTS / "home_placement_gate.jpeg", 9.75, 1.30, 5.35, False)
+    phone(s, SHOTS / "agent_cloud_plan.jpeg", 9.75, 1.30, 5.35, False)
     notes(s, "开场一句话：市面上的学习 App 大多只告诉你该学什么；我们做的是后半段——"
-             "今天做哪几道题、为什么、做完有没有用，而且全部可验证。")
+             "一个会调用学习工具的 Agent，安排今天做哪几题、为什么、做完有没有用。")
 
     # ---------------------------------------------------------------- 2 problem
     s = prs.slides.add_slide(blank)
@@ -283,10 +318,10 @@ def build():
 
     card(s, 0.62, 5.42, 12.05, 1.05, BLUE, None, 0.12)
     text(s, 0.92, 5.60, 11.5, 0.7,
-         "我们要补的是后半段：诊断 → 处方 → 执行 → 验证 → 再诊断。",
+         "我们要补的是后半段：Agent 规划 → 处方 → 执行 → 验证 → 再诊断。",
          18, WHITE, True)
     text(s, 0.92, 6.10, 11.5, 0.3,
-         "不是再做一个“更好看的学习 App”，而是做一个能解释、能证明的调度系统。",
+         "不是再做一个“更好看的学习 App”，而是做一个能解释、能证明、会调用学习工具的 Agent。",
          11.5, RGBColor(0xD6, 0xE3, 0xFF))
     footer(s, 2)
     notes(s, "三个问题对应三个设计目标：可执行、适配、可验证。后面每一页都在回答其中一个。")
@@ -294,8 +329,8 @@ def build():
     # ---------------------------------------------------------------- 3 loop
     s = prs.slides.add_slide(blank)
     bg(s)
-    header(s, "02  /  SYSTEM", "一条可验证的闭环",
-           "五层结构：证据 → 决策 → 记忆 → 生成 → 验证；每一层都能单独被证伪。")
+    header(s, "02  /  SYSTEM", "Agent 调用一条可验证的闭环",
+           "Agent 负责理解目标与选择工具；EF-BKT → EGS → PF → 校验是它调用的学习工具，每一层都能单独被证伪。")
 
     steps = [
         ("诊断", "哪里弱", BLUE_SOFT, BLUE),
@@ -327,7 +362,7 @@ def build():
         y += 0.78
 
     text(s, 0.62, 6.62, 12.0, 0.3,
-         "12 个知识点 / 482 道题 / 11 个练习模块；算法层零 UI 依赖：同一份源码既跑 App，也跑 Node 仿真器。",
+         "Agent 层：目标 → 工具（画像/错题/到期/计划/题库/排题）→ 护栏；上面是它调用的学习策略工具。",
          10.5, MUTED)
     footer(s, 3)
     notes(s, "强调闭环：不是页面堆叠。四层各有自己的实验与自检，下一页开始逐层讲。")
@@ -500,7 +535,7 @@ def build():
     s = prs.slides.add_slide(blank)
     bg(s)
     header(s, "07  /  GENERATION", "生成层：创新不是“能生成”，而是“能拒绝”",
-           "生成器可以是模板，也可以是云端 LLM；不变的应该是守门的三层校验。")
+           "生成器可以是本地模板，也可以是可插拔模型；不变的是守门的三层校验。")
 
     pipeline = [
         ("① 结构", "4 选项 / 答案下标 / 选项唯一 / 题干含空 / 解析非空"),
@@ -572,16 +607,16 @@ def build():
     # ---------------------------------------------------------------- 10 engineering
     s = prs.slides.add_slide(blank)
     bg(s)
-    header(s, "09  /  ENGINEERING", "工程可信度：不是调 API，是可复现",
-           "同一份算法源码，既跑在鸿蒙设备上，也跑在 Node 仿真器里。")
+    header(s, "09  /  ENGINEERING", "工程可信度：不是口头保证，是可复现",
+           "Agent 编排与本地算法跑真实源码；32 项编排测试 + 97 项算法自检 + 签名 HAP。")
 
     stats = [
         ("97 / 97", "算法自检", "覆盖证据、诊断、调度、生成、错因、词汇、周计划、长难句", BLUE),
-        ("6 个脚本", "可复现脚本", "EF-BKT / EGS / PF / 调度 / 模块 / 导入", TEAL),
+        ("32 / 32", "Agent 编排测试", "规划 / 工具 / 约束 / 护栏 / HTTP 协议替身", TEAL),
         ("482 道", "题库", "118 语法 + 364 词汇", AMBER),
-        ("2.07 MB", "签名 HAP", "HarmonyOS 7.0 / API 26，已装模拟器", RED),
+        ("3.11 MB", "签名 HAP", "HarmonyOS 7.0 / API 26，已装模拟器", RED),
         ("确定性", "同种子同题单", "演示可复现，回归可自动比对", BLUE),
-        ("端侧", "数据不出设备", "Preferences 持久化，离线可用", TEAL),
+        ("双模式", "本地工具 / 云端 LLM", "Key 存 AssetStore，无 Key 可降级", TEAL),
     ]
     for i, (value, label, desc, color) in enumerate(stats):
         col = i % 3
@@ -597,29 +632,29 @@ def build():
     text(s, 0.92, 5.32, 11.4, 0.3, "证据链不是一句“我们效果很好”", 10,
          RGBColor(0x93, 0xB4, 0xF0), True)
     text(s, 0.92, 5.62, 11.4, 0.55,
-         "97 项自检 + 6 个可复现脚本 + 482 道题库 + 1 个可安装 HAP：每条主张都能被现场验证。",
+         "97 项算法自检 + 32 项 Agent 测试 + 482 道题库 + 1 个签名 HAP：每条主张都能被验证。",
          16, WHITE, True)
 
     text(s, 0.62, 6.55, 12.0, 0.3,
-         "算法层零 UI 依赖：仿真器加载的是工程里的真实源码，只把 @kit.* 换成了空实现。",
+         "Agent 编排测试通过 HTTP 协议替身覆盖云端规划；真实模型另做设备端到端验证，二者不混为一谈。",
          9.5, MUTED)
     footer(s, 10)
-    notes(s, "工程可信度是学生作品最容易被低估的部分。我们不只说“能跑”，"
-             "而是说“同一份源码、离线可复现、每条断言都有输出”。")
+    notes(s, "工程可信度不是“调了 API”，而是：算法、Agent 编排、构建、设备调用都有可复验的证据；"
+             "协议替身测试与真实模型测试分开报告。")
 
     # ---------------------------------------------------------------- 11 demo
     s = prs.slides.add_slide(blank)
     bg(s)
-    header(s, "10  /  DEMO", "5 分钟演示：一条故事线",
-           "从问题到证据，六步；任何一步设备出问题，都有离线兜底。")
+    header(s, "10  /  DEMO", "5 分钟演示：Agent 主线",
+           "真实模型 → 工具轨迹 → 3 题语法 → 练习反馈 → 离线/通知兜底。")
 
     timeline = [
         ("0:00", "问题", "只推荐不落地", BLUE),
-        ("0:30", "首页", "先诊断，再排题", TEAL),
-        ("1:15", "处方", "期望收益 + 约束", AMBER),
-        ("2:15", "答题", "证据 + 错因", RED),
-        ("3:15", "收尾", "掌握度前后变化", BLUE),
-        ("4:15", "报告", "算法效果 / 复习 / 错因", TEAL),
+        ("0:25", "模型", "测试连接真实请求", TEAL),
+        ("1:00", "Agent", "轨迹 + 六工具", AMBER),
+        ("1:50", "约束", "“先补语法，3 题”", RED),
+        ("2:20", "练习", "掌握度 21→69", BLUE),
+        ("3:20", "降级", "本地工具 + 通知", TEAL),
     ]
     x = 0.62
     for i, (time, title, desc, color) in enumerate(timeline):
@@ -634,32 +669,34 @@ def build():
     card(s, 0.62, 3.55, 5.85, 2.55, WHITE, LINE)
     text(s, 0.86, 3.70, 5.3, 0.3, "设备兜底", 11, BLUE, True)
     paragraphs(s, 0.86, 4.02, 5.3, 1.9, [
-        {"text": "• HAP 已签名，可直接安装", "size": 10.5, "space_before": 0},
-        {"text": "• run-sim：97 项自检 + 完整仿真", "size": 10.5, "space_before": 5},
-        {"text": "• run-efbkt / run-egs / run-pf：三份实验", "size": 10.5, "space_before": 5},
-        {"text": "• 演示前清除学习数据，从零开始", "size": 10.5, "space_before": 5},
+        {"text": "• HAP 已签名，3.11 MB 可直接安装", "size": 10.5, "space_before": 0},
+        {"text": "• run-agent：32 项 Agent 编排测试", "size": 10.5, "space_before": 5},
+        {"text": "• 真实模型测试失败时可切本地工具", "size": 10.5, "space_before": 5},
+        {"text": "• 通知/卡片提前演示或准备录屏", "size": 10.5, "space_before": 5},
     ])
 
     card(s, 6.72, 3.55, 5.95, 2.55, BLUE_SOFT, None)
     text(s, 6.96, 3.70, 5.4, 0.3, "一句话讲清创新", 11, BLUE, True)
     text(s, 6.96, 4.02, 5.4, 1.85,
-         "“同样的题库，按每个人的前置状态、\n掌握度与遗忘速度排出不同的题单；\n"
-         "推荐理由、掌握度变化、实验结论\n全部摆在界面上，可现场复现。”",
+         "“用户目标 → 模型选工具 → 本地真实数据 → 可执行题单；\n"
+         "每一步有来源、有护栏、可降级。\nBKT / EF-BKT / EGS 是 Agent 调用的工具，\n"
+         "不是和 Agent 并列的另一个故事。”",
          13, INK, True, spacing=1.45)
 
     footer(s, 11)
-    notes(s, "演示脚本要背熟，但不要背成朗诵。每一步都对应一个“可验证”的点。")
+    notes(s, "演示脚本要背熟，但不要背成朗诵。每一步都对应一个“可验证”的点。"
+             "如果模型回答质量不稳定，主动切到离线降级并说明护栏。")
 
-    # ---------------------------------------------------------------- 12 AI
+    # ---------------------------------------------------------------- 12 agent
     s = prs.slides.add_slide(blank)
     bg(s)
-    header(s, "11  /  AI", "AI 能力：先拆骨架，再谈翻译",
-           "离线规则可跑；云端 LLM 可插拔，未配置或失败时自动回退。")
+    header(s, "11  /  AI", "Agentic 能力：模型选工具，工具给事实",
+           "真实 LLM 负责意图/规划/回答；BKT、错题、复习、题库和排题是受约束的本地工具。")
 
     ai_cards = [
-        ("主干", "主语 he · 谓语 finished · 宾语 the report", TEAL),
-        ("从句/修饰", "Although he was tired（让步）· before midnight（介词短语）", BLUE),
-        ("翻译顺序", "先主干，再把从句/修饰塞回先行词或主句前后", AMBER),
+        ("规划", "云端：intent + tools + constraints；本地：规则兜底", TEAL),
+        ("工具", "画像 / 错题 / 到期 / 今日计划 / 题库 / 排题（真实本地服务）", BLUE),
+        ("护栏", "无 Key / 断网 / 非法 JSON / 回答与工具不一致 → 本地兜底", AMBER),
     ]
     y = 1.95
     for title, desc, color in ai_cards:
@@ -669,9 +706,9 @@ def build():
         y += 1.08
 
     stats = [
-        ("S1~S6", "长难句自检"),
-        ("离线默认", "断网可演示"),
-        ("自动回退", "云端失败不阻断"),
+        ("32 项", "Agent 编排测试"),
+        ("真实调用", "API / 本机 Ollama"),
+        ("自动降级", "失败不阻断"),
     ]
     x = 0.62
     for value, label in stats:
@@ -681,49 +718,50 @@ def build():
         x += 2.32
 
     text(s, 0.62, 6.45, 7.2, 0.3,
-         "没有 API key 也能完整走完“解析 → 讲解”；有 key 才切云端。", 9.5, MUTED)
+         "API Key 存 AssetStoreKit，不进源码/HAP；回答不满足工具约束时显示“云端规划 · 本地工具回答”。",
+         9.5, MUTED)
 
-    phone(s, SHOTS / "long_sentence_ai.jpeg", 9.55, 1.70, 4.70)
-    text(s, 9.35, 6.55, 3.0, 0.3, "长难句：主干 / 从句 / 离线讲解", 8.5, LIGHT, False, PP_ALIGN.CENTER)
+    phone(s, SHOTS / "agent_multiturn_grammar.jpeg", 9.55, 1.70, 4.70)
+    text(s, 9.35, 6.55, 3.0, 0.3, "Agent：执行轨迹 / 来源 / 动作", 8.5, LIGHT, False, PP_ALIGN.CENTER)
     footer(s, 12)
-    notes(s, "这页回答“AI 在哪”：不是硬调 API，而是离线也能拆句、讲解；"
-             "有云端时再增强，失败自动回退。")
+    notes(s, "这页回答“Agentic 在哪、真实 LLM 在哪”：模型只负责意图、选工具和回答；"
+             "工具给事实，护栏保证数字与动作一致，无 Key/断网自动回本地。")
 
     # ---------------------------------------------------------------- 13 limits
     s = prs.slides.add_slide(blank)
     bg(s)
     header(s, "12  /  LIMITS", "边界与下一步：不假装六周能上线",
-           "它能跑、能演示、能讲清；但离真实教学产品还有明确距离。")
+           "它能跑、能演示、能讲清；本轮真实模型验证用本机 1.5B，离稳定产品还有距离。")
 
     card(s, 0.62, 1.95, 5.85, 3.45, WHITE, LINE)
     text(s, 0.86, 2.10, 5.3, 0.3, "我们没假装", 11, RED, True)
     paragraphs(s, 0.86, 2.45, 5.3, 2.75, [
         {"text": "• 模拟学习者 ≠ 真人：β / h 仍需真人数据", "size": 10.2, "space_before": 0},
-        {"text": "• 题库 482 道，语法点 8~14 题，词书 6 本/130 词", "size": 10.2, "space_before": 6},
-        {"text": "• 基础语法与四六级语法混排，需进一步分层", "size": 10.2, "space_before": 6},
-        {"text": "• 端侧 TTS 在部分模拟器无声，需真机验证", "size": 10.2, "space_before": 6},
-        {"text": "• 目标达成率是明确的取舍，不是“全面更好”", "size": 10.2, "space_before": 6},
+        {"text": "• 真实 LLM 只用本机 1.5B 验证链路；强模型需自己的 Key", "size": 10.2, "space_before": 6},
+        {"text": "• 未接小艺意图 / MindSpore；跨设备流转未实现", "size": 10.2, "space_before": 6},
+        {"text": "• 卡片/TTS 需真机复验；本轮主验收是通知", "size": 10.2, "space_before": 6},
+        {"text": "• 题库 482 道 / 130 词，仍需扩词与难度标定", "size": 10.2, "space_before": 6},
     ])
 
     card(s, 6.72, 1.95, 5.95, 3.45, BLUE_SOFT, None)
     text(s, 6.96, 2.10, 5.4, 0.3, "下一步", 11, BLUE, True)
     paragraphs(s, 6.96, 2.45, 5.4, 2.75, [
         {"text": "• 5~10 人真人小样本：验证 β / h 假设", "size": 10.2, "space_before": 0},
-        {"text": "• Preferences → RDB：支撑更大规模数据", "size": 10.2, "space_before": 6},
-        {"text": "• 云端 LLM 生成 + 同一套三层校验", "size": 10.2, "space_before": 6},
-        {"text": "• 图谱 12+ 节点 / 词频分层扩词", "size": 10.2, "space_before": 6},
-        {"text": "• 3 分钟视频、答辩彩排", "size": 10.2, "space_before": 6},
+        {"text": "• DeepSeek / 多模型对比与回答质量评测", "size": 10.2, "space_before": 6},
+        {"text": "• 小艺意图 / MindSpore / 端侧推理", "size": 10.2, "space_before": 6},
+        {"text": "• 服务卡片/TTS 真机复验、会话持久化", "size": 10.2, "space_before": 6},
+        {"text": "• 隐私政策、用户协议、服务端 Key 代理", "size": 10.2, "space_before": 6},
     ])
 
     card(s, 0.62, 5.65, 12.05, 1.05, NAVY, None, 0.10)
     text(s, 0.92, 5.80, 11.4, 0.3, "一句话", 9, RGBColor(0x93, 0xB4, 0xF0), True)
     text(s, 0.92, 6.10, 11.4, 0.45,
-         "“把可解释的诊断、前置感知 + 期望收益的排题、可验证的闭环接起来——并且全部跑在端侧。”",
+         "“Agent 负责理解与调用，BKT/题库负责可信：真实模型可验证、失败可降级、结果可复现。”",
          14, WHITE, True)
 
     footer(s, 13)
     notes(s, "收尾不要喊口号。把边界说清楚，反而更容易被信任。"
-             "最后一句回到三个词：可解释、可验证、端侧。")
+             "最后一句回到三个词：Agent、可信工具、可复现。")
 
     # ---------------------------------------------------------------- 14 content
     s = prs.slides.add_slide(blank)
@@ -782,39 +820,42 @@ def build():
     # ---------------------------------------------------------------- 15 harmony
     s = prs.slides.add_slide(blank)
     bg(s)
-    header(s, "14  /  HARMONY", "为什么必须是鸿蒙：入口前移，数据留在端侧",
-           "不是把 App 换个壳，而是把“今天练什么”放到桌面，把题库扩展交给老师。")
+    header(s, "14  /  HARMONY", "为什么是鸿蒙：系统入口、安全凭据、端侧能力",
+           "不是换壳：入口/凭据/语音进入系统；Agent 逻辑可移植，系统集成有差异。")
 
     cards = [
-        ("服务卡片", "FormKit", "2×2 今日处方：今日主攻、掌握度、待复习数；点卡片直达练习/自由练习。",
+        ("服务卡片", "FormKit", "2×2 今日处方；点卡片直达练习/自选模块，入口在桌面。",
          BLUE, BLUE_SOFT),
-        ("端侧 TTS", "CoreSpeechKit", "英文单词本机发音，断网可用；听音记词不依赖云端音色。",
+        ("到期通知", "NotificationKit", "授权 → 发布 → 关闭取消；本轮已实际发出“该复习了”。",
          TEAL, TEAL_SOFT),
-        ("端侧数据", "Preferences", "BKT 状态、学习记录、自定义题库都在本机；导入 JSON 也在本机校验。",
+        ("安全凭据", "AssetStoreKit", "API Key 存系统安全存储，不进源码/HAP。",
          AMBER, AMBER_SOFT),
+        ("端侧 TTS", "CoreSpeechKit", "英文发音走离线引擎；音色需目标设备试音。",
+         RED, RED_SOFT),
     ]
     x = 0.62
     for title, kit, desc, color, fill in cards:
-        card(s, x, 1.95, 3.85, 2.85, WHITE, LINE)
-        chip(s, x + 0.25, 2.15, 1.15, kit, color, fill, 8)
-        text(s, x + 0.25, 2.60, 3.3, 0.35, title, 18, INK, True)
-        text(s, x + 0.25, 3.05, 3.3, 1.45, desc, 11, MUTED, spacing=1.4)
-        x += 4.08
+        card(s, x, 1.95, 2.85, 2.85, WHITE, LINE)
+        chip(s, x + 0.20, 2.15, 1.15, kit, color, fill, 8)
+        text(s, x + 0.20, 2.60, 2.45, 0.35, title, 17, INK, True)
+        text(s, x + 0.20, 3.05, 2.45, 1.45, desc, 10.5, MUTED, spacing=1.35)
+        x += 3.05
 
     card(s, 0.62, 5.08, 12.05, 1.35, NAVY, None, 0.10)
     text(s, 0.92, 5.22, 11.4, 0.3, "一句话回答“为什么不是普通 App”", 9, RGBColor(0x93, 0xB4, 0xF0), True)
     text(s, 0.92, 5.52, 11.4, 0.75,
-         "学习入口从 App 内前移到系统桌面；发音与题库校验在端侧；老师可以自己扩题。\n"
-         "这套组合正好匹配“轻入口、重端侧”的学习场景。",
+         "入口在桌面/通知，凭据在安全存储，语音与学习状态在端侧；云端模型可选，失败能降级。\n"
+         "这套组合匹配碎片化、隐私敏感的学习场景。",
          12.5, WHITE, True, spacing=1.35)
 
     text(s, 0.62, 6.62, 12.0, 0.3,
-         "落地边界：卡片需手动添加；TTS 在部分模拟器无声；自定义题库必须挂在已有 12 个知识点上。",
+         "落地边界：无跨设备流转/系统级 AI；卡片、TTS 需真机复验；核心算法可跨平台，已在答辩中主动说明。",
          9.5, MUTED)
     footer(s, 15)
-    notes(s, "这页专门回答“鸿蒙特性在哪”。不要只报 API 名：讲入口（卡片）、讲端侧（TTS/数据）、"
-             "讲扩展（老师导入题库），最后承认边界。")
+    notes(s, "这页专门回答“鸿蒙特性在哪”。讲系统入口（卡片/通知）、安全凭据（AssetStoreKit）、"
+             "端侧能力（TTS/数据），最后承认边界：系统级 AI/跨设备是下一步。")
 
+    reorder_agent_slide(prs)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(OUT))
     print(f"saved: {OUT}")

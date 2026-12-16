@@ -1,0 +1,650 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-12-12",
+  "note": "Top-3 召回评测集：原题 / 知识点 / 解析片段 / 模糊问法四类",
+  "entries": [
+    {
+      "id": "q-stem-vb-1",
+      "type": "stem",
+      "query": "I ___ a student.",
+      "expected": [
+        "vb-1"
+      ],
+      "knowledgePointId": "grammar-verb-base"
+    },
+    {
+      "id": "q-stem-vb-2",
+      "type": "stem",
+      "query": "They ___ very happy today.",
+      "expected": [
+        "vb-2"
+      ],
+      "knowledgePointId": "grammar-verb-base"
+    },
+    {
+      "id": "q-stem-vb-3",
+      "type": "stem",
+      "query": "My brother ___ a doctor.",
+      "expected": [
+        "vb-3"
+      ],
+      "knowledgePointId": "grammar-verb-base"
+    },
+    {
+      "id": "q-stem-tps-1",
+      "type": "stem",
+      "query": "She ___ to school every day.",
+      "expected": [
+        "tps-1"
+      ],
+      "knowledgePointId": "grammar-third-person-singular"
+    },
+    {
+      "id": "q-stem-tps-2",
+      "type": "stem",
+      "query": "Tom ___ his homework at 7 p.m.",
+      "expected": [
+        "tps-2"
+      ],
+      "knowledgePointId": "grammar-third-person-singular"
+    },
+    {
+      "id": "q-stem-tps-3",
+      "type": "stem",
+      "query": "My sister ___ in Beijing.",
+      "expected": [
+        "tps-3"
+      ],
+      "knowledgePointId": "grammar-third-person-singular"
+    },
+    {
+      "id": "q-stem-pc-1",
+      "type": "stem",
+      "query": "I ___ watching TV now.",
+      "expected": [
+        "pc-1"
+      ],
+      "knowledgePointId": "grammar-present-continuous"
+    },
+    {
+      "id": "q-stem-pc-2",
+      "type": "stem",
+      "query": "They ___ football at the moment.",
+      "expected": [
+        "pc-2"
+      ],
+      "knowledgePointId": "grammar-present-continuous"
+    },
+    {
+      "id": "q-stem-pc-3",
+      "type": "stem",
+      "query": "Look! The baby ___.",
+      "expected": [
+        "pc-3"
+      ],
+      "knowledgePointId": "grammar-present-continuous"
+    },
+    {
+      "id": "q-stem-ps-1",
+      "type": "stem",
+      "query": "They ___ football yesterday.",
+      "expected": [
+        "ps-1"
+      ],
+      "knowledgePointId": "grammar-past-simple"
+    },
+    {
+      "id": "q-stem-ps-2",
+      "type": "stem",
+      "query": "She ___ to the museum last weekend.",
+      "expected": [
+        "ps-2"
+      ],
+      "knowledgePointId": "grammar-past-simple"
+    },
+    {
+      "id": "q-stem-ps-3",
+      "type": "stem",
+      "query": "I ___ my keys this morning.",
+      "expected": [
+        "ps-3"
+      ],
+      "knowledgePointId": "grammar-past-simple"
+    },
+    {
+      "id": "q-stem-pp-1",
+      "type": "stem",
+      "query": "I ___ this movie twice.",
+      "expected": [
+        "pp-1"
+      ],
+      "knowledgePointId": "grammar-present-perfect"
+    },
+    {
+      "id": "q-stem-pp-2",
+      "type": "stem",
+      "query": "She ___ in Shanghai since 2019.",
+      "expected": [
+        "pp-2"
+      ],
+      "knowledgePointId": "grammar-present-perfect"
+    },
+    {
+      "id": "q-stem-pp-3",
+      "type": "stem",
+      "query": "They have already ___ the work.",
+      "expected": [
+        "pp-3"
+      ],
+      "knowledgePointId": "grammar-present-perfect"
+    },
+    {
+      "id": "q-stem-ss-1",
+      "type": "stem",
+      "query": "The number of students in our class ___ increasing.",
+      "expected": [
+        "ss-1"
+      ],
+      "knowledgePointId": "grammar-sentence-structure"
+    },
+    {
+      "id": "q-stem-ss-2",
+      "type": "stem",
+      "query": "Neither the teacher nor the students ___ aware of the change.",
+      "expected": [
+        "ss-2"
+      ],
+      "knowledgePointId": "grammar-sentence-structure"
+    },
+    {
+      "id": "q-stem-ss-3",
+      "type": "stem",
+      "query": "Each of the proposals ___ carefully reviewed.",
+      "expected": [
+        "ss-3"
+      ],
+      "knowledgePointId": "grammar-sentence-structure"
+    },
+    {
+      "id": "q-stem-nf-1",
+      "type": "stem",
+      "query": "___ from the top, the city looks beautiful.",
+      "expected": [
+        "nf-1"
+      ],
+      "knowledgePointId": "grammar-non-finite"
+    },
+    {
+      "id": "q-stem-nf-2",
+      "type": "stem",
+      "query": "He kept ___ about the problem.",
+      "expected": [
+        "nf-2"
+      ],
+      "knowledgePointId": "grammar-non-finite"
+    },
+    {
+      "id": "q-stem-nf-3",
+      "type": "stem",
+      "query": "The book ___ on the desk is mine.",
+      "expected": [
+        "nf-3"
+      ],
+      "knowledgePointId": "grammar-non-finite"
+    },
+    {
+      "id": "q-stem-rc-1",
+      "type": "stem",
+      "query": "The man ___ is talking to the teacher is my father.",
+      "expected": [
+        "rc-1"
+      ],
+      "knowledgePointId": "grammar-relative-clause"
+    },
+    {
+      "id": "q-stem-rc-2",
+      "type": "stem",
+      "query": "This is the book ___ I bought yesterday.",
+      "expected": [
+        "rc-2"
+      ],
+      "knowledgePointId": "grammar-relative-clause"
+    },
+    {
+      "id": "q-stem-rc-3",
+      "type": "stem",
+      "query": "The house ___ windows face south is warm.",
+      "expected": [
+        "rc-3"
+      ],
+      "knowledgePointId": "grammar-relative-clause"
+    },
+    {
+      "id": "q-stem-nc-1",
+      "type": "stem",
+      "query": "___ he said at the meeting surprised everyone.",
+      "expected": [
+        "nc-1"
+      ],
+      "knowledgePointId": "grammar-noun-clause"
+    },
+    {
+      "id": "q-stem-nc-2",
+      "type": "stem",
+      "query": "I don't know ___ he will come or not.",
+      "expected": [
+        "nc-2"
+      ],
+      "knowledgePointId": "grammar-noun-clause"
+    },
+    {
+      "id": "q-stem-nc-3",
+      "type": "stem",
+      "query": "The fact ___ he passed the exam is true.",
+      "expected": [
+        "nc-3"
+      ],
+      "knowledgePointId": "grammar-noun-clause"
+    },
+    {
+      "id": "q-stem-ac-1",
+      "type": "stem",
+      "query": "___ it rains tomorrow, we will stay at home.",
+      "expected": [
+        "ac-1"
+      ],
+      "knowledgePointId": "grammar-adverbial-clause"
+    },
+    {
+      "id": "q-stem-ac-2",
+      "type": "stem",
+      "query": "___ he is young, he knows a lot.",
+      "expected": [
+        "ac-2"
+      ],
+      "knowledgePointId": "grammar-adverbial-clause"
+    },
+    {
+      "id": "q-stem-ac-3",
+      "type": "stem",
+      "query": "We will start ___ everyone is here.",
+      "expected": [
+        "ac-3"
+      ],
+      "knowledgePointId": "grammar-adverbial-clause"
+    },
+    {
+      "id": "q-stem-sj-1",
+      "type": "stem",
+      "query": "If I ___ you, I would accept the offer.",
+      "expected": [
+        "sj-1"
+      ],
+      "knowledgePointId": "grammar-subjunctive"
+    },
+    {
+      "id": "q-stem-sj-2",
+      "type": "stem",
+      "query": "If he ___ earlier, he would have caught the train.",
+      "expected": [
+        "sj-2"
+      ],
+      "knowledgePointId": "grammar-subjunctive"
+    },
+    {
+      "id": "q-stem-sj-3",
+      "type": "stem",
+      "query": "I suggest that he ___ the meeting.",
+      "expected": [
+        "sj-3"
+      ],
+      "knowledgePointId": "grammar-subjunctive"
+    },
+    {
+      "id": "q-stem-vocab-0-meaning",
+      "type": "stem",
+      "query": "「v. 放弃；抛弃」对应的单词是？",
+      "expected": [
+        "vocab-0-meaning"
+      ],
+      "knowledgePointId": "vocab-academic-core"
+    },
+    {
+      "id": "q-stem-vocab-sentence-0",
+      "type": "stem",
+      "query": "「He had to abandon the plan because of the storm.」最接近的意思是？",
+      "expected": [
+        "vocab-sentence-0"
+      ],
+      "knowledgePointId": "vocab-academic-core"
+    },
+    {
+      "id": "q-stem-vocab-cloze-0",
+      "type": "stem",
+      "query": "选词填空：He had to ______ the plan because of the storm.",
+      "expected": [
+        "vocab-cloze-0"
+      ],
+      "knowledgePointId": "vocab-academic-core"
+    },
+    {
+      "id": "q-kp-grammar-verb-base",
+      "type": "knowledge",
+      "query": "动词原形与 be 动词怎么判断？",
+      "expected": [
+        "grammar-verb-base"
+      ],
+      "knowledgePointId": "grammar-verb-base"
+    },
+    {
+      "id": "q-kp-grammar-third-person-singular",
+      "type": "knowledge",
+      "query": "第三人称单数怎么判断？",
+      "expected": [
+        "grammar-third-person-singular"
+      ],
+      "knowledgePointId": "grammar-third-person-singular"
+    },
+    {
+      "id": "q-kp-grammar-present-continuous",
+      "type": "knowledge",
+      "query": "现在进行时怎么判断？",
+      "expected": [
+        "grammar-present-continuous"
+      ],
+      "knowledgePointId": "grammar-present-continuous"
+    },
+    {
+      "id": "q-kp-grammar-past-simple",
+      "type": "knowledge",
+      "query": "一般过去时怎么判断？",
+      "expected": [
+        "grammar-past-simple"
+      ],
+      "knowledgePointId": "grammar-past-simple"
+    },
+    {
+      "id": "q-kp-grammar-present-perfect",
+      "type": "knowledge",
+      "query": "现在完成时怎么判断？",
+      "expected": [
+        "grammar-present-perfect"
+      ],
+      "knowledgePointId": "grammar-present-perfect"
+    },
+    {
+      "id": "q-kp-grammar-sentence-structure",
+      "type": "knowledge",
+      "query": "句子成分与主谓一致怎么判断？",
+      "expected": [
+        "grammar-sentence-structure"
+      ],
+      "knowledgePointId": "grammar-sentence-structure"
+    },
+    {
+      "id": "q-kp-grammar-non-finite",
+      "type": "knowledge",
+      "query": "非谓语动词怎么判断？",
+      "expected": [
+        "grammar-non-finite"
+      ],
+      "knowledgePointId": "grammar-non-finite"
+    },
+    {
+      "id": "q-kp-grammar-relative-clause",
+      "type": "knowledge",
+      "query": "定语从句怎么判断？",
+      "expected": [
+        "grammar-relative-clause"
+      ],
+      "knowledgePointId": "grammar-relative-clause"
+    },
+    {
+      "id": "q-kp-grammar-noun-clause",
+      "type": "knowledge",
+      "query": "名词性从句怎么判断？",
+      "expected": [
+        "grammar-noun-clause"
+      ],
+      "knowledgePointId": "grammar-noun-clause"
+    },
+    {
+      "id": "q-kp-grammar-adverbial-clause",
+      "type": "knowledge",
+      "query": "状语从句怎么判断？",
+      "expected": [
+        "grammar-adverbial-clause"
+      ],
+      "knowledgePointId": "grammar-adverbial-clause"
+    },
+    {
+      "id": "q-kp-grammar-subjunctive",
+      "type": "knowledge",
+      "query": "虚拟语气怎么判断？",
+      "expected": [
+        "grammar-subjunctive"
+      ],
+      "knowledgePointId": "grammar-subjunctive"
+    },
+    {
+      "id": "q-kp-vocab-academic-core",
+      "type": "knowledge",
+      "query": "高频学术词汇怎么判断？",
+      "expected": [
+        "vocab-academic-core"
+      ],
+      "knowledgePointId": "vocab-academic-core"
+    },
+    {
+      "id": "q-exp-grammar-verb-base",
+      "type": "explanation",
+      "query": "主语 I 搭配 be 动词只能用 a，为什么？",
+      "expected": [
+        "vb-1",
+        "grammar-verb-base"
+      ],
+      "knowledgePointId": "grammar-verb-base"
+    },
+    {
+      "id": "q-exp-grammar-third-person-singular",
+      "type": "explanation",
+      "query": "主语 She 是第三人称单数，一般现，为什么？",
+      "expected": [
+        "tps-1",
+        "grammar-third-person-singular"
+      ],
+      "knowledgePointId": "grammar-third-person-singular"
+    },
+    {
+      "id": "q-exp-grammar-present-continuous",
+      "type": "explanation",
+      "query": "现在进行时结构为 be + 动词 -，为什么？",
+      "expected": [
+        "pc-1",
+        "grammar-present-continuous"
+      ],
+      "knowledgePointId": "grammar-present-continuous"
+    },
+    {
+      "id": "q-exp-grammar-past-simple",
+      "type": "explanation",
+      "query": "yesterday 表示过去，应该使，为什么？",
+      "expected": [
+        "ps-1",
+        "grammar-past-simple"
+      ],
+      "knowledgePointId": "grammar-past-simple"
+    },
+    {
+      "id": "q-exp-grammar-present-perfect",
+      "type": "explanation",
+      "query": "twice 表示到现在为止的经历，用，为什么？",
+      "expected": [
+        "pp-1",
+        "grammar-present-perfect"
+      ],
+      "knowledgePointId": "grammar-present-perfect"
+    },
+    {
+      "id": "q-exp-grammar-sentence-structure",
+      "type": "explanation",
+      "query": "主语中心词是 The number，，为什么？",
+      "expected": [
+        "ss-1",
+        "grammar-sentence-structure"
+      ],
+      "knowledgePointId": "grammar-sentence-structure"
+    },
+    {
+      "id": "q-exp-grammar-non-finite",
+      "type": "explanation",
+      "query": "city 与 see 是被动关系，用，为什么？",
+      "expected": [
+        "nf-1",
+        "grammar-non-finite"
+      ],
+      "knowledgePointId": "grammar-non-finite"
+    },
+    {
+      "id": "q-exp-grammar-relative-clause",
+      "type": "explanation",
+      "query": "先行词 man 指人，从句缺主语，用，为什么？",
+      "expected": [
+        "rc-1",
+        "grammar-relative-clause"
+      ],
+      "knowledgePointId": "grammar-relative-clause"
+    },
+    {
+      "id": "q-exp-grammar-noun-clause",
+      "type": "explanation",
+      "query": "从句缺 said 的宾语，用 Wha，为什么？",
+      "expected": [
+        "nc-1",
+        "grammar-noun-clause"
+      ],
+      "knowledgePointId": "grammar-noun-clause"
+    },
+    {
+      "id": "q-exp-grammar-adverbial-clause",
+      "type": "explanation",
+      "query": "条件状语从句用 If，表示“如果”。，为什么？",
+      "expected": [
+        "ac-1",
+        "grammar-adverbial-clause"
+      ],
+      "knowledgePointId": "grammar-adverbial-clause"
+    },
+    {
+      "id": "q-exp-grammar-subjunctive",
+      "type": "explanation",
+      "query": "与现在事实相反，if 从句中 be ，为什么？",
+      "expected": [
+        "sj-1",
+        "grammar-subjunctive"
+      ],
+      "knowledgePointId": "grammar-subjunctive"
+    },
+    {
+      "id": "q-exp-vocab-academic-core",
+      "type": "explanation",
+      "query": "abandon /əˈbændən/，为什么？",
+      "expected": [
+        "vocab-0-meaning",
+        "vocab-academic-core"
+      ],
+      "knowledgePointId": "vocab-academic-core"
+    },
+    {
+      "id": "q-fuzzy-0",
+      "type": "fuzzy",
+      "query": "表示过去发生、现在已经结束的动作该用什么时态",
+      "expected": [
+        "grammar-past-simple"
+      ],
+      "knowledgePointId": ""
+    },
+    {
+      "id": "q-fuzzy-1",
+      "type": "fuzzy",
+      "query": "have done 和 did 有什么区别",
+      "expected": [
+        "grammar-present-perfect",
+        "grammar-past-simple"
+      ],
+      "knowledgePointId": ""
+    },
+    {
+      "id": "q-fuzzy-2",
+      "type": "fuzzy",
+      "query": "从句里用 which 还是 that",
+      "expected": [
+        "grammar-relative-clause"
+      ],
+      "knowledgePointId": ""
+    },
+    {
+      "id": "q-fuzzy-3",
+      "type": "fuzzy",
+      "query": "句子主干怎么找，长难句读不懂",
+      "expected": [
+        "grammar-sentence-structure"
+      ],
+      "knowledgePointId": ""
+    },
+    {
+      "id": "q-fuzzy-4",
+      "type": "fuzzy",
+      "query": "虚拟语气的 if 条件句怎么写",
+      "expected": [
+        "grammar-subjunctive"
+      ],
+      "knowledgePointId": ""
+    },
+    {
+      "id": "q-fuzzy-5",
+      "type": "fuzzy",
+      "query": "主谓一致 the number of 后面用单数还是复数",
+      "expected": [
+        "grammar-sentence-structure"
+      ],
+      "knowledgePointId": ""
+    },
+    {
+      "id": "q-fuzzy-6",
+      "type": "fuzzy",
+      "query": "看到 since 2020 应该选什么时态",
+      "expected": [
+        "grammar-present-perfect"
+      ],
+      "knowledgePointId": ""
+    },
+    {
+      "id": "q-fuzzy-7",
+      "type": "fuzzy",
+      "query": "非谓语 to do 和 doing 怎么选",
+      "expected": [
+        "grammar-non-finite"
+      ],
+      "knowledgePointId": ""
+    },
+    {
+      "id": "q-fuzzy-8",
+      "type": "fuzzy",
+      "query": "although 引导的是什么从句",
+      "expected": [
+        "grammar-adverbial-clause"
+      ],
+      "knowledgePointId": ""
+    },
+    {
+      "id": "q-fuzzy-9",
+      "type": "fuzzy",
+      "query": "作文里想用高级词汇替换 important",
+      "expected": [
+        "vocab-academic-core"
+      ],
+      "knowledgePointId": ""
+    }
+  ]
+}

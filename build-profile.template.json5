@@ -1,0 +1,67 @@
+{
+  /*
+   * 签名配置模板（P0-02）
+   *
+   * 这个文件不含任何真实密钥，用来给"换一台机器/新同学加入"提供可复现的参考。
+   *
+   * 使用方式（二选一）：
+   *   A. 推荐：用 DevEco Studio 自动生成调试签名
+   *      File > Project Structure > Signing Configs > 勾选 Automatically generate signature
+   *      DevEco 会把本机生成的路径与口令写进 build-profile.json5（该文件不随代码交付）。
+   *   B. 手动签名：把自己的 p12 / p7b / cer 放到本机目录（不要放进工程目录），
+   *      把下面 material 里的占位符替换成本机绝对路径；口令只填在本机文件里。
+   *
+   * 注意：
+   *   · 本模板里的 YOUR_ 前缀值不要改成真实口令后再提交；
+   *   · 交付包打包脚本 tools/package-delivery.ps1 会排除 build-profile.json5；
+   *   · 真实密钥一旦进入过压缩包/截图/仓库历史，按 docs/安全与签名配置说明.md 轮换。
+   */
+  app: {
+    signingConfigs: [
+      {
+        name: 'default',
+        type: 'HarmonyOS',
+        material: {
+          certpath: 'C:\\path\\to\\your\\debug.cer',
+          keyAlias: 'debugKey',
+          keyPassword: 'YOUR_KEY_PASSWORD',
+          profile: 'C:\\path\\to\\your\\debug.p7b',
+          signAlg: 'SHA256withECDSA',
+          storeFile: 'C:\\path\\to\\your\\debug.p12',
+          storePassword: 'YOUR_STORE_PASSWORD'
+        }
+      }
+    ],
+    products: [
+      {
+        name: 'default',
+        signingConfig: 'default',
+        targetSdkVersion: '26.0.0',
+        compatibleSdkVersion: '26.0.0',
+        runtimeOS: 'HarmonyOS',
+        buildOption: {
+          strictMode: {
+            caseSensitiveCheck: true,
+            useNormalizedOHMUrl: true
+          }
+        }
+      }
+    ],
+    buildModeSet: [
+      { name: 'debug' },
+      { name: 'release' }
+    ]
+  },
+  modules: [
+    {
+      name: 'entry',
+      srcPath: './entry',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: ['default']
+        }
+      ]
+    }
+  ]
+}

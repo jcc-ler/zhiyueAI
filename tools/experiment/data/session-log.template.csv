@@ -1,0 +1,4 @@
+tester_id,date,device,os_version,app_version,step,result,note,facilitator
+U001,2026-12-13,示例机型,HarmonyOS 5.0,1.2.0,1,completed,首次打开选择目标用时<20s,A
+U001,2026-12-13,示例机型,HarmonyOS 5.0,1.2.0,3,completed,能说出"补前置"这条推荐理由,A
+U001,2026-12-13,示例机型,HarmonyOS 5.0,1.2.0,5,completed,能指出本周最该补的知识点,A

@@ -1,0 +1,36 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "知跃学习 主模块：自适应英语练习、学习诊断与服务卡片"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "知跃学习：让每一次学习都有进步"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "知跃学习"
+    },
+    {
+      "name": "widget_label",
+      "value": "知跃今日处方"
+    },
+    {
+      "name": "widget_display_name",
+      "value": "知跃今日处方"
+    },
+    {
+      "name": "widget_desc",
+      "value": "桌面查看今日主攻知识点、掌握度与待复习数量，一键开始练习"
+    },
+    {
+      "name": "widget_plan_display_name",
+      "value": "知跃计划"
+    },
+    {
+      "name": "widget_plan_desc",
+      "value": "今天该补的两个知识点"
+    }
+  ]
+}

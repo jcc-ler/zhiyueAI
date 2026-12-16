@@ -1,0 +1,18 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/ModulePractice",
+    "pages/Vocabulary",
+    "pages/Grammar",
+    "pages/Practice",
+    "pages/Placement",
+    "pages/WrongBook",
+    "pages/KnowledgeGraph",
+    "pages/AlgorithmLab",
+    "pages/QuestionStudio",
+    "pages/ReviewCenter",
+    "pages/WeeklyPlan",
+    "pages/LongSentence",
+    "pages/Settings"
+  ]
+}

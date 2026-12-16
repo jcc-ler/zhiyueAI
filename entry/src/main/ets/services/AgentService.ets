@@ -27,6 +27,7 @@ import {
   actionKindForPlan,
   actionLabelForKind,
   guardAgentPlan,
+  isActionAnswerConsistent,
   parseAgentPlanJson,
   planAgentLocally,
   toolLabel
@@ -418,7 +419,7 @@ export async function runAgentTurn(
       plannerAttempted = true
       plan = await tryCloudPlan(question, history)
       if (plan === undefined) {
-        planFallbackReason = '云端计划格式不可用'
+        planFallbackReason = '云端暂不可用'
       }
     }
   }
@@ -440,12 +441,14 @@ export async function runAgentTurn(
     ok: true,
     durationMs: 0
   })
+  const plansPractice = plan.tools.indexOf('propose_practice') >= 0
   steps.push({
     kind: 'plan',
     title: '制定计划',
     detail: (plan.source === 'cloud' ? '云端模型选择工具：' : '本地规则选择工具：') +
-      toolsText(plan.tools) + ' · ' + constraintsText(plan.constraints) +
-      (plan.guardApplied === true ? '（本地已补齐必要工具）' : ''),
+      toolsText(plan.tools) +
+      (plansPractice ? ' · ' + constraintsText(plan.constraints) : '') +
+      (plan.guardApplied === true ? '（本地已校正约束/工具）' : ''),
     ok: true,
     durationMs: 0
   })
@@ -473,16 +476,33 @@ export async function runAgentTurn(
   if (plan.source === 'cloud' && plannerAttempted) {
     const cloudAnswer = await tryCloudAnswer(question, history, results, action)
     if (cloudAnswer !== undefined) {
-      finalText = cloudAnswer
-      source = 'cloud'
+      const proposalResult = findResult(results, 'propose_practice')
+      const focusName = proposalResult !== undefined && proposalResult.focusName !== undefined
+        ? proposalResult.focusName
+        : ''
+      if (action !== undefined &&
+        !isActionAnswerConsistent(cloudAnswer, action.kind, action.itemCount, focusName)) {
+        finalText = localSummary(results, action)
+        source = 'hybrid'
+        steps.push({
+          kind: 'answer',
+          title: '回答生成 · 一致性护栏',
+          detail: '模型回答未完全遵循本轮工具约束，已切换为本地工具结果整理',
+          ok: true,
+          durationMs: 0
+        })
+      } else {
+        finalText = cloudAnswer
+        source = 'cloud'
+      }
     } else {
       finalText = localSummary(results, action)
       source = 'hybrid'
       steps.push({
         kind: 'answer',
-        title: '回答生成',
+        title: '回答生成 · 本地兜底',
         detail: '云端回答层失败，已用本地工具结果整理答案',
-        ok: false,
+        ok: true,
         durationMs: 0
       })
     }

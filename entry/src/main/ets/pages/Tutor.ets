@@ -43,7 +43,7 @@ export struct Tutor {
       refs: [],
       evidences: [],
       steps: [],
-      source: 'local'
+      source: ''
     }
   ]
   @State inputText: string = ''
@@ -228,7 +228,7 @@ export struct Tutor {
         refs: [],
         evidences: [],
         steps: [],
-        source: 'local'
+        source: ''
       }
     ]
     this.expandedId = ''
@@ -386,7 +386,7 @@ export struct Tutor {
               }
 
               Column({ space: 7 }) {
-                if (message.role !== 'user') {
+                if (message.role !== 'user' && message.source.length > 0) {
                   Text(this.sourceLabel(message.source))
                     .fontSize(9)
                     .fontColor($r('app.color.c_text_muted'))

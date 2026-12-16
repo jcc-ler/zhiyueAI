@@ -369,6 +369,50 @@ export function actionLabelForKind(kind: string): string {
   return ''
 }
 
+function chineseCount(value: number): string {
+  const map: string[] = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
+  if (value >= 0 && value <= 10) {
+    return map[value]
+  }
+  return ''
+}
+
+/**
+ * 防止模型在回答层沿用历史题量/胡说数量。
+ * 动作类回答必须体现工具给的题量（练习）或对应对象（错题/复习）。
+ */
+export function isActionAnswerConsistent(
+  answer: string,
+  kind: string,
+  itemCount: number,
+  focusName: string = ''
+): boolean {
+  if (kind === 'practice') {
+    if (focusName.length > 0 && answer.indexOf(focusName) < 0) {
+      return false
+    }
+    if (answer.indexOf(itemCount + '题') >= 0 ||
+      answer.indexOf(itemCount + ' 题') >= 0 ||
+      answer.indexOf(itemCount + '道') >= 0 ||
+      answer.indexOf(itemCount + ' 道') >= 0) {
+      return true
+    }
+    const chinese = chineseCount(itemCount)
+    if (chinese.length > 0 &&
+      (answer.indexOf(chinese + '道') >= 0 || answer.indexOf(chinese + '题') >= 0)) {
+      return true
+    }
+    return false
+  }
+  if (kind === 'wrong') {
+    return answer.indexOf('错题') >= 0
+  }
+  if (kind === 'review') {
+    return answer.indexOf('复习') >= 0
+  }
+  return true
+}
+
 /**
  * 工具覆盖保护（Guardrail）。
  *
@@ -384,6 +428,7 @@ export function guardAgentPlan(
   question: string,
   history: AgentChatMessage[] = []
 ): AgentPlan {
+  // 约束由用户原话决定；guardAgentPlan 只补齐模型漏掉的必要工具/约束，不删除已选工具。
   const local = planAgentLocally(question, history)
   const tools = plan.tools.slice()
   let changed = false
@@ -411,10 +456,24 @@ export function guardAgentPlan(
   if (local.tools.indexOf('search_questions') >= 0) {
     add('search_questions')
   }
+  // 纯规划/错题/复习问题不需要题库检索；若模型额外选了它，且本地规则也不需要，则移除，
+  // 避免出现“规划问题却显示检索无结果”的干扰轨迹。
+  if (localAction === 'practice' && local.tools.indexOf('search_questions') < 0) {
+    const searchIndex = tools.indexOf('search_questions')
+    if (searchIndex >= 0) {
+      tools.splice(searchIndex, 1)
+      changed = true
+    }
+  }
 
-  // 领域范围只认用户当前/历史明确说过的内容，避免小模型凭空把问题限定成"语法"。
-  if (plan.constraints.domain !== local.constraints.domain) {
-    plan.constraints.domain = local.constraints.domain
+  // 题量/范围只认用户当前或历史上明确说过的内容：
+  // 避免小模型把"3题"读成默认 6，也避免它凭空把问题限定成"语法"。
+  if (plan.constraints.itemCount !== local.constraints.itemCount ||
+    plan.constraints.domain !== local.constraints.domain) {
+    plan.constraints = {
+      itemCount: local.constraints.itemCount,
+      domain: local.constraints.domain
+    }
     changed = true
   }
 

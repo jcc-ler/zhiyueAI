@@ -115,6 +115,20 @@ const guardedDomain = Planner.guardAgentPlan({
 }, '我只有20分钟，先练什么？', [])
 check('A11 模型臆造的范围被用户原话纠正', guardedDomain.constraints.domain === '',
   JSON.stringify(guardedDomain.constraints))
+const guardedCount = Planner.guardAgentPlan({
+  intent: '语法专项规划',
+  reason: '测试模型漏读题量',
+  tools: ['learning_profile', 'propose_practice'],
+  constraints: { itemCount: 6, domain: 'grammar' },
+  source: 'cloud'
+}, '先补语法，再给我3题', [])
+check('A12 模型漏读题量时按用户原话纠正', guardedCount.constraints.itemCount === 3 &&
+  guardedCount.constraints.domain === 'grammar', JSON.stringify(guardedCount.constraints))
+check('A13 动作回答一致性校验', Planner.isActionAnswerConsistent('建议 3 道语法题，重点一般过去时', 'practice', 3, '一般过去时') &&
+  Planner.isActionAnswerConsistent('安排了三道题，重点一般过去时', 'practice', 3, '一般过去时') &&
+  !Planner.isActionAnswerConsistent('建议 6 道题，重点一般过去时', 'practice', 3, '一般过去时') &&
+  !Planner.isActionAnswerConsistent('建议 3 道题', 'practice', 3, '一般过去时') &&
+  Planner.isActionAnswerConsistent('先处理错题', 'wrong', 0), 'answer action guard')
 
 console.log('[B] 云端计划 JSON 解析')
 const fenced = '```json\n' + JSON.stringify({
@@ -183,7 +197,12 @@ stub.httpControl.responses.push(fakeCompletion(JSON.stringify({
   tools: ['learning_profile', 'propose_practice'],
   constraints: { itemCount: 3, domain: 'grammar' }
 })))
-stub.httpControl.responses.push(fakeCompletion('已根据学习画像安排 3 道语法题，请查看下方题单。'))
+const preview = await Practice.buildAgentPracticePlan(context, { itemCount: 3, domain: 'grammar' })
+const previewFocus = preview.focusKnowledgePointIds.length > 0
+  ? Catalog.getKnowledgePointName(preview.focusKnowledgePointIds[0])
+  : '综合练习'
+stub.httpControl.responses.push(fakeCompletion(
+  '已根据学习画像安排 3 道语法题，重点' + previewFocus + '，请查看下方题单。'))
 const cloudReply = await Agent.runAgentTurn(context, '先补语法，再给我3题', [
   { role: 'user', text: '我下周考四级' }
 ])

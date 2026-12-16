@@ -42,6 +42,8 @@ export interface AgentToolResult {
   evidences: TutorEvidence[]
   // 对可执行类工具：实际可练习/可重做/可复习的条数；用于决定动作按钮是否出现
   itemCount?: number
+  // 练习生成工具返回的首要重点知识点名称，供回答一致性校验使用
+  focusName?: string
 }
 
 function percent(value: number): string {
@@ -313,13 +315,14 @@ async function runProposePractice(
     details.push('依据：' + plan.rationale[i])
   }
   let summary = ''
+  let focusName = ''
   if (plan.items.length === 0) {
     summary = '当前条件下没有可排的题，请检查题库或换个范围。'
   } else {
-    summary = '建议 ' + plan.items.length + ' 题，重点「' +
-      (plan.focusKnowledgePointIds.length > 0
-        ? getKnowledgePointName(plan.focusKnowledgePointIds[0])
-        : '综合练习') + '」'
+    focusName = plan.focusKnowledgePointIds.length > 0
+      ? getKnowledgePointName(plan.focusKnowledgePointIds[0])
+      : '综合练习'
+    summary = '建议 ' + plan.items.length + ' 题，重点「' + focusName + '」'
     if (plan.expectedGain !== undefined) {
       summary += '，预计掌握度收益 +' + (plan.expectedGain * 100).toFixed(1) + 'pt'
     }
@@ -332,7 +335,8 @@ async function runProposePractice(
     details: details,
     references: [],
     evidences: [],
-    itemCount: plan.items.length
+    itemCount: plan.items.length,
+    focusName: focusName
   }
 }
 

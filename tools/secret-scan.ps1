@@ -78,7 +78,7 @@ foreach ($file in $files) {
       continue
     }
 
-    if ($line -match '(?i)\b(api[_-]?key|secret[_-]?key|access[_-]?key|auth[_-]?token|bearer)\b\s*[:=]\s*[''"]([^''"]{16,})[''"]') {
+    if ($line -match '(?i)[''"]?\b(api[_-]?key|secret[_-]?key|access[_-]?key|auth[_-]?token|bearer)\b[''"]?\s*[:=]\s*[''"]([^''"]{16,})[''"]') {
       $value = $Matches[2]
       if ($value -notmatch '(?i)^(your|example|placeholder|xxx|test|demo)') {
         Add-Finding 'HIGH' '疑似 API Key / Token' $relative $lineNumber $line.Trim()
@@ -86,7 +86,7 @@ foreach ($file in $files) {
       }
     }
 
-    if ($line -match '(?i)\b(storePassword|keyPassword|password|passwd|pwd)\b\s*[:=]\s*(.+)$') {
+    if ($line -match '(?i)[''"]?\b(storePassword|keyPassword|password|passwd|pwd)\b[''"]?\s*[:=]\s*(.+)$') {
       $fieldName = $Matches[1]
       $value = $Matches[2].Trim().TrimEnd(',').Trim()
       if ($value -match $encryptedBlob) {

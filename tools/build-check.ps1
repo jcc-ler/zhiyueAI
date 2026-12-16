@@ -13,6 +13,7 @@
 
 param(
   [switch]$SkipSim,
+  [switch]$AllowUnsigned,
   [string]$DevEcoHome = 'D:\Dev code\DevEco Studio'
 )
 
@@ -70,7 +71,12 @@ if (-not $SkipSim) {
   if ($LASTEXITCODE -ne 0) {
     throw "检索召回评测未通过（退出码 $LASTEXITCODE），已中止构建"
   }
-  Write-Host '算法 / 模块 / 题库 / 提交链 / 数据管线 / 检索自检通过' -ForegroundColor Green
+  Write-Host '=== [1/2] Agent 编排自检 ===' -ForegroundColor Cyan
+  & node 'tools\sim\run-agent.mjs'
+  if ($LASTEXITCODE -ne 0) {
+    throw "Agent 编排自检未通过（退出码 $LASTEXITCODE），已中止构建"
+  }
+  Write-Host '算法 / 模块 / 题库 / 提交链 / 数据管线 / 检索 / Agent 自检通过' -ForegroundColor Green
 } else {
   Write-Host '=== [1/2] 已跳过算法自检 ===' -ForegroundColor Yellow
 }
@@ -81,8 +87,30 @@ $env:NODE_HOME = Join-Path $DevEcoHome 'tools\node'
 $env:JAVA_HOME = $jbr
 $env:Path = "$jbr\bin;$env:Path"
 
-& $node $hvigor --mode module -p product=default -p buildMode=debug assembleHap --no-daemon
-if ($LASTEXITCODE -ne 0) { throw "构建失败（退出码 $LASTEXITCODE）" }
+# 本机签名配置：build-profile.local.json5 不入库，也不含在被忽略的交付脚本里。
+# 构建前临时覆盖，结束后（无论成功与否）恢复被跟踪的 build-profile.json5。
+$profile = Join-Path $projectRoot 'build-profile.json5'
+$localProfile = Join-Path $projectRoot 'build-profile.local.json5'
+$profileBackup = $null
+$hasSigning = (Select-String -LiteralPath $profile -Pattern 'signingConfigs' -Quiet)
+if (Test-Path $localProfile) {
+  Write-Host '检测到 build-profile.local.json5，临时使用本机签名配置构建' -ForegroundColor DarkGray
+  $profileBackup = [System.IO.File]::ReadAllText($profile, [System.Text.Encoding]::UTF8)
+  Copy-Item -LiteralPath $localProfile -Destination $profile -Force
+  $hasSigning = $true
+}
+if (-not $hasSigning -and -not $AllowUnsigned) {
+  throw "未发现签名配置。请用 DevEco Studio 生成签名，或创建被忽略的 build-profile.local.json5；仅需未签名产物时加 -AllowUnsigned。"
+}
+
+try {
+  & $node $hvigor --mode module -p product=default -p buildMode=debug assembleHap --no-daemon
+  if ($LASTEXITCODE -ne 0) { throw "构建失败（退出码 $LASTEXITCODE）" }
+} finally {
+  if ($null -ne $profileBackup) {
+    [System.IO.File]::WriteAllText($profile, $profileBackup, (New-Object System.Text.UTF8Encoding($false)))
+  }
+}
 
 $hap = Join-Path $projectRoot 'entry\build\default\outputs\default\entry-default-signed.hap'
 if (Test-Path $hap) {

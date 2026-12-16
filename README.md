@@ -265,6 +265,8 @@ $env:Path="$env:JAVA_HOME\bin;$env:Path"
 
 **签名配置**：仓库里的 `build-profile.json5` 不含签名口令；本机签名配置放在被忽略的 `build-profile.local.json5` 中，`build-check.ps1` 构建前临时覆盖、结束后恢复。换机时在 DevEco 重新生成签名即可；不要把 `sign/`、`.p12`、`.p7b`、`.cer` 或 `material` 目录提交到仓库。
 
+**交付与 Git**：`tools/package-delivery.ps1` 生成的 ZIP 是经过凭据扫描的干净代码包，按安全设计**不含 `.git` 和 HAP**；提交课程时请提交整个工程目录（含 `.git`）或推送仓库，不要把该 ZIP 当作 Git 历史。签名 HAP 单独放在 release 目录（见 [发布准备](docs/发布准备.md)）。
+
 安装到模拟器：
 
 ```powershell

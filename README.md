@@ -683,7 +683,7 @@ z(t) = clamp(log2(实际时长 / 预期时长), -1, 1)
 
 签名做法（任选其一）：
 
-1. **IDE 与脚本统一签名（推荐）**：把 `build-profile.local.json5` 的内容复制到 `build-profile.json5`（含 `signingConfigs` 与 `products[].signingConfig`），之后 DevEco 的 Run 与 `build-check.ps1` 产出同一证书的 HAP，切换部署方式不会再报 `9568332`；**提交前用 `git checkout -- build-profile.json5` 恢复无签名版本**（或让 `package-delivery.ps1` 用模板替换）。
+1. **IDE 与脚本统一签名（推荐）**：把 `build-profile.local.json5` 的内容复制到 `build-profile.json5`，然后在本地执行 `git update-index --skip-worktree build-profile.json5`——此后 DevEco Run 与 `build-check.ps1` 产出同一证书的 HAP，`git status` 也不会出现该文件，不会误提交口令。若哪天 IDE 又开始产出 `entry-default-unsigned.hap`，说明本机签名被还原，重做一次即可（需要恢复跟踪时执行 `git update-index --no-skip-worktree build-profile.json5`）。
 2. 只用脚本签名：保持仓库里的 `build-profile.json5` 不含签名，DevEco Run 部署未签名 HAP；此时不要在同一台设备上混装脚本产出的签名 HAP，否则会触发签名不一致。
 3. 只用未签名产物：`powershell -ExecutionPolicy Bypass -File tools\build-check.ps1 -AllowUnsigned`，并确保设备上没有同 bundleName 的签名版本。
 
@@ -821,6 +821,12 @@ z(t) = clamp(log2(实际时长 / 预期时长), -1, 1)
 ```
 
 **彻底解决**：让 IDE 与脚本使用同一份证书，见 [4.1 构建与签名](#41-构建与签名) 的「IDE 与脚本统一签名」。
+
+**本机最常见场景**：如果执行过 `git checkout -- build-profile.json5`（或刚克隆仓库），IDE 会重新构建 **未签名** HAP——日志里能看到它推送的是 `...\entry-default-unsigned.hap`，装到已有签名版本的设备上就报 9568332。处理：
+
+1. 把 `build-profile.local.json5` 的 `signingConfigs` 与 `products[].signingConfig` 复制回 `build-profile.json5`（或在 Project Structure → Signing Configs 勾选自动签名）；
+2. 执行 `git update-index --skip-worktree build-profile.json5`，让本机签名不进 Git；
+3. DevEco **Sync Project** 后重新 Run，日志应显示 `SignHap` 并推送 `entry-default-signed.hap`。
 
 ### 5.2 构建报 `spawn java ENOENT`
 

@@ -596,6 +596,4 @@ export struct Profile {
     .borderRadius(12)
     .alignItems(HorizontalAlign.Center)
   }
-
-
 }

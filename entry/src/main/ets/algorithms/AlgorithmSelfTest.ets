@@ -1566,8 +1566,3 @@ export function runSelfTests(): SelfTestReport {
     results: results
   }
 }
-
-// 供页面展示的一句话结论
-export function summaryLine(report: SelfTestReport): string {
-  return '算法自检：' + report.passed + ' / ' + report.total + ' 通过'
-}

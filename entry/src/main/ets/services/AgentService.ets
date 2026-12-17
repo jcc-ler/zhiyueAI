@@ -19,7 +19,6 @@ import { http } from '@kit.NetworkKit'
 import { chatCompletionsUrl, isAllowedApiBase } from '../config/ModelConfig'
 import { getLlmConfig, isLlmConfigured, loadLlmConfig } from './LlmConfigService'
 import {
-  AGENT_DEFAULT_ITEM_COUNT,
   AGENT_MAX_TOOL_STEPS,
   AgentChatMessage,
   AgentConstraints,
@@ -518,9 +517,4 @@ export async function runAgentTurn(
     evidences: mergeEvidences(results),
     action: action
   }
-}
-
-/** 暴露给测试/说明使用，避免把默认题量写死在多个页面。 */
-export function agentDefaultItemCount(): number {
-  return AGENT_DEFAULT_ITEM_COUNT
 }

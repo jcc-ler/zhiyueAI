@@ -166,21 +166,6 @@ export function updateBKTWithEvidence(
   return clampProbability(nextMastery)
 }
 
-/**
- * 预测"再答一题"后的掌握度，用于推荐时估算收益。
- */
-export function predictMastery(
-  state: BKTState,
-  isCorrect: boolean,
-  knowledgePointId: string
-): number {
-  return updateBKT(
-    state.masteryProbability,
-    isCorrect,
-    getBKTParameters(knowledgePointId)
-  )
-}
-
 // 遗忘半衰期：默认 7 天；实际读取时用每个知识点自己的 halfLifeDays
 export function decayMastery(
   knowledgePointId: string,

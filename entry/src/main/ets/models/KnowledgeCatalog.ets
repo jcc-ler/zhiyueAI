@@ -294,17 +294,6 @@ export function getKnowledgePointName(id: string): string {
   return point === undefined ? id : point.name
 }
 
-// 按领域筛选
-export function getKnowledgePointsByDomain(domain: KnowledgeDomain): KnowledgePoint[] {
-  const result: KnowledgePoint[] = []
-  for (let i = 0; i < KNOWLEDGE_POINTS.length; i++) {
-    if (KNOWLEDGE_POINTS[i].domain === domain) {
-      result.push(KNOWLEDGE_POINTS[i])
-    }
-  }
-  return result
-}
-
 // 取所有知识点 id，供批量读取掌握度使用
 export function getAllKnowledgePointIds(): string[] {
   const ids: string[] = []

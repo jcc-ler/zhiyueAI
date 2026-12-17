@@ -8,7 +8,7 @@
  */
 
 import { promptAction, router } from '@kit.ArkUI'
-import { common } from '@kit.AbilityKit'
+import { bundleManager, common } from '@kit.AbilityKit'
 import { preferences } from '@kit.ArkData'
 import {
   ensureNotificationPermission,
@@ -39,10 +39,24 @@ struct SettingsPage {
   @State showGoalSheet: boolean = false
   @State backupAt: number = 0
   @State dataIssues: number = 0
+  // 版本号读取自安装包，避免与 app.json5 中的 versionName 不一致
+  @State appVersion: string = '1.2.0'
 
   aboutToAppear(): void {
     this.refreshHealth()
     this.loadNotifySetting()
+    this.loadAppVersion()
+  }
+
+  private loadAppVersion(): void {
+    try {
+      const info = bundleManager.getBundleInfoForSelfSync(bundleManager.BundleFlag.GET_BUNDLE_INFO_DEFAULT)
+      if (info.versionName !== '') {
+        this.appVersion = info.versionName
+      }
+    } catch (err) {
+      console.error('读取版本号失败：' + JSON.stringify(err))
+    }
   }
 
   private async loadNotifySetting(): Promise<void> {
@@ -134,7 +148,6 @@ struct SettingsPage {
     }
   }
 
-
   // 重新做诊断：清掉「已诊断」标记并跳到诊断页；掌握度不清空，只重走一遍定位
   private async restartPlacement(): Promise<void> {
     try {
@@ -171,8 +184,6 @@ struct SettingsPage {
       (date.getHours() < 10 ? '0' : '') + date.getHours() + ':' +
       (date.getMinutes() < 10 ? '0' : '') + date.getMinutes()
   }
-
-
 
   // P0-03：导出匿名作答数据，供真人实验分析脚本使用
   private async exportData(): Promise<void> {
@@ -282,7 +293,6 @@ struct SettingsPage {
       promptAction.showToast({ message: '恢复失败，请重试' })
     }
   }
-
 
   private confirmBackdate(): void {
     AlertDialog.show({
@@ -437,7 +447,6 @@ struct SettingsPage {
       promptAction.showToast({ message: '清除失败，请重试' })
     }
   }
-
 
   // 可点行：仅左侧「标题 + ›」响应点击，右侧说明文字不可点
   @Builder
@@ -680,7 +689,7 @@ struct SettingsPage {
 
               Blank()
 
-              Text('v1.0.0 · 端侧计算')
+              Text('v' + this.appVersion + ' · 端侧计算')
                 .fontSize(11)
                 .fontColor($r('app.color.c_text_muted'))
             }

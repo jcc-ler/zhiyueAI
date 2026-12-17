@@ -36,7 +36,6 @@ export struct BottomNav {
       return
     }
 
-
     if (this.embedded) {
       return
     }

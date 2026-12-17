@@ -28,7 +28,7 @@ import { preferences } from '@kit.ArkData'
 import { Exercise, getAllExerciseStems, registerExternalExercises } from '../models/ExerciseBank'
 import { getKnowledgePointById } from '../models/KnowledgeCatalog'
 import { sha256Hex, normalizeDigest } from '../algorithms/HashUtil'
-import { findPublisher, isTrustedPublisher } from '../config/TrustedPublishers'
+import { isTrustedPublisher } from '../config/TrustedPublishers'
 
 const STORE_NAME: string = 'learning_prefs'
 const PACKS_KEY: string = 'imported_packs'
@@ -39,7 +39,6 @@ const MAX_IMPORT: number = 200
 
 // 当前内容包协议的最低应用版本：低于它无法保证字段兼容
 export const APP_VERSION: string = '1.1.0'
-export const CONTENT_SCHEMA_VERSION: string = '1'
 
 export interface ContentPackMeta {
   packId: string

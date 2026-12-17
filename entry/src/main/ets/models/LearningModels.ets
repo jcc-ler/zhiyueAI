@@ -33,15 +33,6 @@ export interface BKTParameters {
   slipProbability: number
 }
 
-// 知识点掌握状态
-export interface KnowledgeState {
-  knowledgePointId: string
-  masteryProbability: number
-  attempts: number
-  correctCount: number
-  lastPracticedAt: number
-}
-
 // 学习统计数据
 export interface LearningStatistics {
   vocabularyTotal: number

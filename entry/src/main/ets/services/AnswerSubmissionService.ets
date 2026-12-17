@@ -311,16 +311,6 @@ interface SubmitOutcome {
   failure?: StorageFailure
 }
 
-const STAGE_ORDER: string[] = ['raw', 'bkt', 'exposure', 'wrong', 'stats', 'done']
-
-function nextStage(stage: string): AnswerDeriveStage {
-  const index = STAGE_ORDER.indexOf(stage)
-  if (index < 0 || index >= STAGE_ORDER.length - 1) {
-    return 'done'
-  }
-  return STAGE_ORDER[index + 1] as AnswerDeriveStage
-}
-
 async function persistStart(
   context: common.UIAbilityContext,
   event: AnswerEvent,

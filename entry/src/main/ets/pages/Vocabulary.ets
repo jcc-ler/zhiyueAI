@@ -270,7 +270,6 @@ struct Vocabulary {
     })
   }
 
-
   private async answer(known: boolean): Promise<void> {
     const item: WordItem = this.currentWords()[this.currentIndex]
 
@@ -327,7 +326,6 @@ struct Vocabulary {
       this.loadWordMastery()
     }
   }
-
 
   private async saveResult(): Promise<void> {
     const result: VocabResult = {

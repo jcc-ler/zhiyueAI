@@ -1066,4 +1066,3 @@ struct AlgorithmLab {
     .alignItems(HorizontalAlign.Start)
   }
 }
-

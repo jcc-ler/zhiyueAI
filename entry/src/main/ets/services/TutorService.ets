@@ -7,7 +7,7 @@
  */
 
 import { http } from '@kit.NetworkKit'
-import { KnowledgePoint, KNOWLEDGE_POINTS } from '../models/KnowledgeCatalog'
+import { KNOWLEDGE_POINTS } from '../models/KnowledgeCatalog'
 import { Exercise, getExercisesForKnowledgePoint } from '../models/ExerciseBank'
 import { chatCompletionsUrl, isAllowedApiBase } from '../config/ModelConfig'
 import { getLlmConfig, isLlmConfigured } from './LlmConfigService'
@@ -327,44 +327,6 @@ export function retrieveCandidates(question: string, limit: number = 3): TutorCa
       result[result.length - 1] = pointHits[0]
     } else {
       result.push(pointHits[0])
-    }
-  }
-  return result
-}
-
-// 图谱扩展召回：在当前候选之外，补上关联知识点（只用于知识点类问题）
-export function expandWithRelated(candidates: TutorCandidate[], limit: number = 3): TutorCandidate[] {
-  const result: TutorCandidate[] = []
-  for (let i = 0; i < candidates.length && result.length < limit; i++) {
-    result.push(candidates[i])
-  }
-  for (let i = 0; i < candidates.length && result.length < limit; i++) {
-    const evidence = candidates[i].evidence
-    if (evidence === undefined) {
-      continue
-    }
-    for (let r = 0; r < evidence.relatedKnowledgePointIds.length && result.length < limit; r++) {
-      const id = evidence.relatedKnowledgePointIds[r]
-      let exists = false
-      for (let k = 0; k < result.length; k++) {
-        if (result[k].id === id) {
-          exists = true
-        }
-      }
-      if (exists) {
-        continue
-      }
-      const point = KNOWLEDGE_POINTS.filter((item) => item.id === id)[0]
-      if (point === undefined) {
-        continue
-      }
-      result.push({
-        kind: 'knowledge',
-        id: point.id,
-        label: point.name,
-        score: 1,
-        evidence: buildKnowledgeEvidence(point.id, point.description)
-      })
     }
   }
   return result

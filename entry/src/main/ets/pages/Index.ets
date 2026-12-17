@@ -12,11 +12,16 @@ import {
 } from '../models/KnowledgeCatalog';
 import { loadLearningGoal, saveLearningGoal } from '../services/GoalService';
 import { BKTState, getBKTStates } from '../algorithms/BKTService';
-import { WeaknessReport, diagnoseWeaknesses } from '../algorithms/AdaptiveExerciseScheduler';
+import { WeaknessReport, diagnoseWeaknesses, ScheduledExercise } from '../algorithms/AdaptiveExerciseScheduler';
 import { buildWeeklyPlan, WeeklyDayPlan } from '../algorithms/WeeklyPlanner';
-import {buildPracticePlan,isPracticeDoneToday,requestPracticeMode, getWrongCount } from '../services/PracticeService';
+import {
+  buildPracticePlan,
+  isPracticeDoneToday,
+  requestPracticeMode,
+  getWrongCount,
+  buildReviewPlan
+} from '../services/PracticeService';
 import { isPlacementDone } from '../services/PlacementService';
-import { ScheduledExercise } from '../algorithms/AdaptiveExerciseScheduler';
 import { WidgetSync } from '../services/WidgetSync';
 import {
   getStartupResult,
@@ -27,16 +32,14 @@ import {
 import { sidePaddingForWidth } from '../common/Breakpoints';
 import { BottomNav } from '../components/BottomNav'
 import { OnboardingGuide } from '../components/Onboarding'
-import { buildReviewPlan } from '../services/PracticeService'
 import { notifyDueReview } from '../common/ReviewNotifier'
 import { loadRawAnswerEvents } from '../services/AnswerSubmissionService'
-import { getLearningEventsByDate } from '../services/LearningDataService'
+import { getLearningEventsByDate, getLearningStreak } from '../services/LearningDataService'
 import { isOnboardingDoneSync, markOnboardingDone } from '../services/OnboardingService'
 import { LearningReport } from './LearningReport'
 import { LearningHub } from './LearningHub'
 import { Tutor } from './Tutor'
 import { Profile } from './Profile'
-import { getLearningStreak } from '../services/LearningDataService'
 
 // 打开后会在控制台打印算法自检结果，正式演示可关闭
 const DEBUG_SELF_TEST: boolean = false;
@@ -163,10 +166,7 @@ struct Index {
     }
     try {
       const context = getContext(this) as common.UIAbilityContext
-      const sent = await notifyDueReview(context, this.dueReviewCount)
-      if (sent) {
-        console.info('到期复习通知已发送：' + this.dueReviewCount)
-      }
+      await notifyDueReview(context, this.dueReviewCount)
     } catch (err) {
       console.error('到期复习通知失败：' + JSON.stringify(err))
     }
@@ -428,15 +428,6 @@ struct Index {
     router.pushUrl({ url: 'pages/Practice' })
   }
 
-  private openTutor(): void {
-    AppStorage.setOrCreate('activeTab', '导师')
-  }
-
-
-  private openLearningHub(): void {
-    AppStorage.setOrCreate('activeTab', '学习')
-  }
-
   // 状态卡「开始」：直接进入今天第一个未完成的任务
   private startTodayLearning(): void {
     if (!this.taskDone[0]) {
@@ -448,14 +439,6 @@ struct Index {
       return
     }
     this.openPractice()
-  }
-
-  private openLearningReport(): void {
-    AppStorage.setOrCreate('activeTab', '报告')
-  }
-
-  private openProfile(): void {
-    AppStorage.setOrCreate('activeTab', '我的')
   }
 
   getCompletedCount(): number {
@@ -553,7 +536,6 @@ struct Index {
         .padding({ left: 18, right: 18, top: 6, bottom: 6 })
         .backgroundColor(this.startupFailed ? $r('app.color.c_danger_soft') : $r('app.color.c_warn_soft'))
       }
-
 
       // 可滚动内容
       Scroll() {
@@ -700,8 +682,6 @@ struct Index {
             })
             .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.98 })
           }
-
-
 
           // AI 智能学习处方
           Column() {
@@ -1089,7 +1069,6 @@ struct Index {
     .width('100%')
     .height('100%')
   }
-
 
   // 合并卡内的任务行：只有右侧「开始 ›」可点
   // 学习目标选择弹层：与「我的」页里那张卡共用同一套持久化

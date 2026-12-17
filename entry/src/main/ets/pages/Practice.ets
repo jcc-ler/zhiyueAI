@@ -35,7 +35,7 @@ import {
   VOCAB_ACADEMIC_CORE
 } from '../models/KnowledgeCatalog'
 import { BKTState, getBKTState, getBKTStates } from '../algorithms/BKTService'
-import { VOCABULARY_WORDS } from '../models/VocabularyData'
+import { VOCABULARY_WORDS, getTodayString } from '../models/VocabularyData'
 import {
   ExerciseRole,
   PracticePlan,
@@ -68,7 +68,6 @@ import {
 } from '../services/AnswerSubmissionService'
 import { waitForDataReady } from '../services/StartupCoordinator'
 import { sidePaddingForWidth } from '../common/Breakpoints'
-import { getTodayString } from '../models/VocabularyData'
 import { WidgetSync } from '../services/WidgetSync'
 import { ensureImportedLoaded } from '../services/ContentPackService'
 

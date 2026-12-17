@@ -1033,19 +1033,3 @@ function mergeVocabularyWords(topics: VocabTopic[]): WordItem[] {
 
 /** 全部词书合并后的词表：题库与总词汇掌握度使用这一份 */
 export const ALL_VOCABULARY_WORDS: WordItem[] = mergeVocabularyWords(VOCAB_TOPICS)
-
-/** 按 id 取词书，找不到时回退到学术词书 */
-export function getVocabTopic(topicId: string): VocabTopic {
-  for (let i = 0; i < VOCAB_TOPICS.length; i++) {
-    if (VOCAB_TOPICS[i].id === topicId) {
-      return VOCAB_TOPICS[i]
-    }
-  }
-  return VOCAB_TOPICS[0]
-}
-
-/** 全部词书总词数，报告与卡片使用 */
-export function getVocabularyWordCount(): number {
-  return ALL_VOCABULARY_WORDS.length
-}
-

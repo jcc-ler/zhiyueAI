@@ -220,16 +220,6 @@ export function getModuleById(moduleId: string): LearningModule | undefined {
   return undefined
 }
 
-export function getModulesByDomain(domain: KnowledgeDomain): LearningModule[] {
-  const result: LearningModule[] = []
-  for (let i = 0; i < LEARNING_MODULES.length; i++) {
-    if (LEARNING_MODULES[i].domain === domain) {
-      result.push(LEARNING_MODULES[i])
-    }
-  }
-  return result
-}
-
 /** 模块内的全部题目：语法按知识点取，词汇按词书取 */
 export function getModuleExercises(module: LearningModule): Exercise[] {
   const result: Exercise[] = []

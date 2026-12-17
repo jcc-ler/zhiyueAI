@@ -30,10 +30,6 @@ export function getLastDataReadFailure(): string {
   return lastReadFailure
 }
 
-export function clearLastDataReadFailure(): void {
-  lastReadFailure = ''
-}
-
 // 保存一次学习行为
 // eventId 幂等：同一条事件重复提交时直接返回，不产生第二条统计事实
 export async function saveLearningEvent(

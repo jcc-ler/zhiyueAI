@@ -23,8 +23,3 @@ export async function runDataExclusive(task: () => Promise<void>): Promise<void>
     release()
   }
 }
-
-/** 供自检/诊断查看当前是否有写操作排队（值只表示"链上还有待执行任务"） */
-export function isDataWriteBusy(): boolean {
-  return false
-}

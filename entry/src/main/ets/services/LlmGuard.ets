@@ -133,19 +133,7 @@ export function msUntilNextRequest(now: number = Date.now()): number {
   return elapsed >= LLM_MIN_INTERVAL_MS ? 0 : (LLM_MIN_INTERVAL_MS - elapsed)
 }
 
-/** 自检/测试用：重置频率限制 */
+/** 供自检/仿真脚本重置频率限制窗口 */
 export function resetRateLimit(): void {
   lastRequestAt = 0
-}
-
-/**
- * 客户端是否携带了"看起来像真实密钥"的配置。
- * 竞赛交付要求：HAP 里不应有可用服务端密钥；这里给出显式告警依据。
- */
-export function looksLikeRealKey(apiKey: string): boolean {
-  const key = apiKey.trim()
-  if (key.length < 20) {
-    return false
-  }
-  return key.indexOf('YOUR_') !== 0 && key.indexOf('EXAMPLE') < 0 && key !== 'test'
 }

@@ -1209,15 +1209,3 @@ function planExpectedGain(
     expectedGain: totalGain
   }
 }
-
-/**
- * 估算"再答对一题"能带来多少掌握度提升，用于首页展示预期收益。
- */
-export function estimateGain(state: BKTState, knowledgePointId: string): number {
-  const next = updateBKT(
-    state.masteryProbability,
-    true,
-    getBKTParameters(knowledgePointId)
-  )
-  return Math.max(0, next - state.masteryProbability)
-}

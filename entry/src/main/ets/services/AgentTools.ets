@@ -23,8 +23,7 @@ import { buildWeeklyPlan, WeeklyDayPlan, WeeklyPlan } from '../algorithms/Weekly
 import { getExerciseById } from '../models/ExerciseBank'
 import { WrongRecord } from '../models/LearningModels'
 import { loadLearningGoal, goalDisplayName } from './GoalService'
-import { loadWrongBook } from './PracticeService'
-import { buildAgentPracticePlan, AgentPracticeRequest } from './PracticeService'
+import { loadWrongBook, buildAgentPracticePlan, AgentPracticeRequest } from './PracticeService'
 import {
   retrieveCandidates,
   TutorCandidate,

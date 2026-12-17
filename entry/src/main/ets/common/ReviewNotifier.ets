@@ -10,10 +10,9 @@
  *   · 首次触发时向系统申请通知授权，被拒绝就静默跳过，不影响其它功能。
  */
 
-import { common } from '@kit.AbilityKit'
+import { common, wantAgent } from '@kit.AbilityKit'
 import { preferences } from '@kit.ArkData'
 import { notificationManager } from '@kit.NotificationKit'
-import { wantAgent } from '@kit.AbilityKit'
 import { hilog } from '@kit.PerformanceAnalysisKit'
 
 const DOMAIN: number = 0x0001

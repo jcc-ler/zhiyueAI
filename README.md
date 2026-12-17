@@ -18,6 +18,7 @@
   - [1.3 核心功能](#13-核心功能)
   - [1.4 技术栈与关键数字](#14-技术栈与关键数字)
   - [1.5 界面预览](#15-界面预览)
+  - [1.6 评分点对照](#16-评分点对照)
 - [2. 快速开始](#2-快速开始)
   - [2.1 环境依赖](#21-环境依赖)
   - [2.2 获取与打开工程](#22-获取与打开工程)
@@ -169,6 +170,29 @@
 | ![通知](docs/screenshots/notification_test.jpeg) | ![跳过](docs/screenshots/practice_skip.jpeg) |
 
 > 全部截图位于 [`docs/screenshots/`](docs/screenshots/)，来自模拟器 / 真机实拍；设备复测清单见 [测试与验证](docs/测试与验证.md)。
+
+### 1.6 评分点对照
+
+课程命题的技术部分 25 分拆成四项；下表给出每项的**代码位置、文档章节与可核对的截图证据**，答辩时按行展开即可。
+
+| 评分点 | 分值 | 实现位置 | 文档 / 证据 |
+| --- | --- | --- | --- |
+| UI 与交互 | 6 | 全部页面为声明式 `@Component` + `@Builder`；状态管理统一 **V1**（`@State` / `@Prop` / `@StorageLink` / `@LocalStorageProp`，无 V2 混用）；`Index` 内嵌四页 + `router` + 卡片路由白名单跳转 | [技术实现说明 §3 状态管理](docs/技术实现说明.md)；本文 [1.5 界面预览](#15-界面预览)；`docs/screenshots/` |
+| Agentic 链路 | 9 | `AgentService.runAgentTurn` → 云端 LLM 规划 → `guardAgentPlan` 白名单（6 个本地工具）→ `AgentTools` 真实取值 → 一致性护栏 → 用户点击才执行动作；无 Key / 断网 / 非法 JSON 全部本地降级 | 本文 [3.3 AI 学习 Agent](#33-ai-学习-agent)；[技术实现说明 §2 Agent 链路图](docs/技术实现说明.md)；截图 `agent_cloud_plan.jpeg`、`agent_multiturn_grammar.jpeg`、`agent_offline_fallback.jpeg` |
+| 系统能力 | 6 | 通知（`isNotificationEnabled` → `requestEnableNotification` → `publish` → `cancel(1001)`）、服务卡片（2×2 / 2×4，`uncacheFormId`）、端侧 TTS（`stop` + `shutdown`）、AssetStoreKit 存 Key、`http` 在 `finally` 释放 | 本文 [4.3 权限与系统能力](#43-权限与系统能力)；[发布准备 §4 能力清单](docs/发布准备.md)；截图 `notification_test.jpeg`、`widget_cards.jpeg` |
+| 代码质量 | 4 | 算法 / 服务 / 页面分层，算法为纯函数可被 Node 直接加载；错误分类、限流、日志脱敏；97 + 32 + 53 + 73 项自检全绿 | 本文 [6.2 代码规范](#62-代码规范) 与 [2.5 离线自检](#25-不依赖设备的离线自检)；[技术实现说明 附录 A](docs/技术实现说明.md) 的告警与释放说明 |
+
+交付物与分值对应（命题原文见 [期末大作业-从需求到发布.md](docs/期末大作业-从需求到发布.md)）：
+
+| 交付物 | 分值 | 本仓库位置 |
+| --- | --- | --- |
+| #1 需求文档 | 10 | [docs/需求文档.md](docs/需求文档.md) |
+| #2 选题论证 | 25 | [docs/选题论证.md](docs/选题论证.md) |
+| #3 可运行工程源码 | 25 | 工程根目录 + `git log`（过程提交） |
+| #4 技术实现说明（1 页） | 10 | [docs/技术实现说明.md](docs/技术实现说明.md)（正文 3 节 + 附录） |
+| #5 测试与验证 | 10 | [docs/测试与验证.md](docs/测试与验证.md)（TC-01~TC-08 + 异常边界） |
+| #6 发布准备产物 | 10 | [docs/发布准备.md](docs/发布准备.md) + `release/zhiyueAI2_pro-defense.hap` |
+| #7 现场答辩演示 | 10 | [docs/演示脚本.md](docs/演示脚本.md) + [答辩速查卡](docs/答辩速查卡.md) + PPT/PDF |
 
 ---
 
@@ -946,6 +970,7 @@ powershell -ExecutionPolicy Bypass -File tools\package-delivery.ps1
 | [测试与验证](docs/测试与验证.md) | 设备测试用例、截图、异常边界、复跑命令 |
 | [发布准备](docs/发布准备.md) | 签名配置、上架文案、图标 / 截图、权限 / 隐私清单 |
 | [答辩演示脚本](docs/演示脚本.md) / [答辩速查卡](docs/答辩速查卡.md) | 5 分钟主线与关键数字 |
+| [课程命题与交付要求](docs/期末大作业-从需求到发布.md) | 题目、交付物清单、评分细则、红线与阅卷提示 |
 | [答辩 PPT](docs/知跃AI答辩.pptx) / [PDF](docs/知跃AI答辩.pdf) | 演示材料 |
 
 **支撑文档**

@@ -33,6 +33,8 @@
 
 # --- build / delivery artifacts ---
 /dist/
+/release/
+/_submission/
 /tools/final-build.log
 /build-err.log
 /audit-*.log

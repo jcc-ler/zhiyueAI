@@ -25,7 +25,8 @@ $zipPath = Join-Path $distRoot ("zhiyueAI-delivery-{0}.zip" -f $Version)
 # 不进入交付包的内容（相对路径片段）
 $excludeDirs = @(
   'oh_modules', 'node_modules', 'build', '.git', '.hvigor', '.idea', '.sim-cache',
-  '.sim-cache-answer', '.appanalyzer', 'dist', '.cxx', 'sign', 'signing'
+  '.sim-cache-answer', '.appanalyzer', 'dist', '.cxx', 'sign', 'signing',
+  '.preview', '_submission', 'release'
 )
 $excludeFiles = @(
   'build-profile.json5',

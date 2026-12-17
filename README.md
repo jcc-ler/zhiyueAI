@@ -586,6 +586,7 @@ zhiyueAI2_pro/
 │   ├── experiment/                 # 实验数据模板与分析脚本
 │   ├── llm/                        # 题库生成流水线（配置不入库）
 │   ├── build-check.ps1             # 自检 + 构建
+│   ├── defense-preflight.ps1       # 答辩上场前环境自检
 │   ├── secret-scan.ps1             # 凭据扫描
 │   └── package-delivery.ps1        # 交付包打包
 ├── docs/                           # 需求、设计、实验、测试、答辩材料与截图
@@ -751,6 +752,7 @@ z(t) = clamp(log2(实际时长 / 预期时长), -1, 1)
 | 脚本 | 用途 |
 | --- | --- |
 | `tools\build-check.ps1` | 7 组自检 + 构建 HAP（`-SkipSim` / `-AllowUnsigned` / `-DevEcoHome`） |
+| `tools\defense-preflight.ps1` | 答辩上场前自检：设备在线、应用已装、Ollama 可访问并建立 `rport`、应用可启动 |
 | `tools\secret-scan.ps1` | 凭据与敏感信息扫描（HIGH 退出码 1；`-All` 含构建产物，`-FailOnWarn` 严格模式） |
 | `tools\package-delivery.ps1` | 生成不含秘密的交付 ZIP（排除 `.git`、HAP、签名材料与 `build-profile.local.json5`） |
 | `node tools/sim/run-sim.mjs` | 97 项算法自检 + 仿真 |

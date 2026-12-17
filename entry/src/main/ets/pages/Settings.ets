@@ -683,7 +683,7 @@ struct SettingsPage {
             Divider().color($r('app.color.c_chip'))
 
             Row() {
-              Text('关于知跃学习')
+              Text('关于知跃 AI')
                 .fontSize(14)
                 .fontColor($r('app.color.c_text_secondary'))
 

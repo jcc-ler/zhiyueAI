@@ -493,7 +493,7 @@ struct Index {
 
       // 顶部：品牌 + 连续天数。首屏优先给任务，不再用两行品牌占位
       Row() {
-        Text('知跃学习')
+        Text('知跃 AI')
           .fontSize(20)
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.c_text_primary'))

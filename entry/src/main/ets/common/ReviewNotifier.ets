@@ -120,7 +120,7 @@ export async function notifyDueReview(
         normal: {
           title: '该复习了',
           text: '有 ' + dueCount + ' 个知识点到期，花 3 分钟清一下',
-          additionalText: '知跃学习 · 间隔复习'
+          additionalText: '知跃 AI · 间隔复习'
         }
       },
     }
@@ -161,7 +161,7 @@ export async function sendReviewNotificationNow(
         normal: {
           title: '该复习了',
           text: '有 ' + count + ' 个知识点到期，花 3 分钟清一下',
-          additionalText: '知跃学习 · 间隔复习'
+          additionalText: '知跃 AI · 间隔复习'
         }
       }
     }

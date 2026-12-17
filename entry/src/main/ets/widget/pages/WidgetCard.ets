@@ -26,7 +26,7 @@ struct ZhiyueWidgetCard {
     Column({ space: 6 }) {
       // 标题行
       Row() {
-        Text('知跃学习')
+        Text('知跃 AI')
           .fontSize(12)
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.c_primary'))

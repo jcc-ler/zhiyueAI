@@ -92,13 +92,23 @@ $env:Path = "$jbr\bin;$env:Path"
 $profile = Join-Path $projectRoot 'build-profile.json5'
 $localProfile = Join-Path $projectRoot 'build-profile.local.json5'
 $profileBackup = $null
-$hasSigning = (Select-String -LiteralPath $profile -Pattern 'signingConfigs' -Quiet)
+
+
+$hasSigning = $false
+
 if (Test-Path $localProfile) {
   Write-Host '检测到 build-profile.local.json5，临时使用本机签名配置构建' -ForegroundColor DarkGray
-  $profileBackup = [System.IO.File]::ReadAllText($profile, [System.Text.Encoding]::UTF8)
+
+  $profileBackup = [System.IO.File]::ReadAllText(
+    $profile,
+    [System.Text.Encoding]::UTF8
+  )
+
   Copy-Item -LiteralPath $localProfile -Destination $profile -Force
   $hasSigning = $true
 }
+
+
 if (-not $hasSigning -and -not $AllowUnsigned) {
   throw "未发现签名配置。请用 DevEco Studio 生成签名，或创建被忽略的 build-profile.local.json5；仅需未签名产物时加 -AllowUnsigned。"
 }

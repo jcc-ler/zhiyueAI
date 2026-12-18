@@ -47,3 +47,4 @@
 # 本机一次性文档生成脚本
 /build_defense_qa_docx.py
 /validate_defense_docx.py
+/build-profile.json5

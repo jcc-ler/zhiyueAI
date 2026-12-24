@@ -12,7 +12,7 @@ param(
   [switch]$Contains,
   [string]$Device = '127.0.0.1:5555',
   [string]$Hdc = 'D:\Dev code\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe',
-  [string]$WorkDir = 'D:\zhiyueAI2\docs\screenshots'
+  [string]$WorkDir = 'D:\zhiyueAI2_pro\docs\screenshots'
 )
 
 $ErrorActionPreference = 'Stop'

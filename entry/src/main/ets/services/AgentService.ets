@@ -181,7 +181,7 @@ async function requestAgentModel(
       extraData: JSON.stringify(payload),
       expectDataType: http.HttpDataType.STRING,
       connectTimeout: 10000,
-      readTimeout: 30000
+      readTimeout: 60000
     })
     const raw = String(response.result)
     if (response.responseCode < 200 || response.responseCode >= 300) {

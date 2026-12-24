@@ -2,17 +2,19 @@
 #
 # 用法（工程根目录）：
 #   powershell -ExecutionPolicy Bypass -File tools\defense-preflight.ps1
+#   powershell -ExecutionPolicy Bypass -File tools\defense-preflight.ps1 -Model 'qwen2.5:1.5b'
 #   powershell -ExecutionPolicy Bypass -File tools\defense-preflight.ps1 -SkipOllama
 #
-# 作用：把「设备连上 / 应用已装 / 本机模型端口转发可用 / 应用可启动」四件事
+# 作用：把「设备连上 / 应用已装 / 本机模型可预热并建立 rport / 应用可启动」四步
 #       一次性检查完，任一项失败会给出可执行的修复命令。
-# 说明：本脚本只做检查与端口转发，不修改代码、不写学习数据。
+# 说明：本脚本只做检查、模型预热与端口转发，不修改代码、不写学习数据。
 
 param(
   [string]$Device = '127.0.0.1:5555',
   [string]$BundleName = 'com.zhiyue.app',
   [string]$Hdc = 'D:\Dev code\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe',
   [int]$OllamaPort = 11434,
+  [string]$Model = 'qwen2.5:1.5b',
   [switch]$SkipOllama
 )
 
@@ -46,7 +48,7 @@ if (-not (Test-Path $Hdc)) {
     $targets = (& $Hdc list targets) -join ' '
   }
   Report "设备在线（$Device）" ($targets -match [regex]::Escape($Device)) `
-    '先启动模拟器：Start-Process ''D:\Dev code\DevEco Studio\tools\emulator\Emulator.exe'' -ArgumentList ''-hvd'',''"Mate 90 Pro"'''
+    '先启动模拟器：& ''D:\Dev code\DevEco Studio\tools\emulator\Emulator.exe'' -start ''Mate 90 Pro'''
 }
 
 Write-Step '2/4 应用安装状态'
@@ -62,16 +64,43 @@ Write-Step '3/4 本机模型端口转发（Ollama）'
 if ($SkipOllama) {
   Write-Host '已按参数跳过（-SkipOllama）' -ForegroundColor Yellow
 } else {
-  $modelOk = $false
+  $serverOk = $false
+  $modelFound = $false
+  $warmOk = $false
   try {
     $tags = (& curl.exe -s -m 4 ("http://127.0.0.1:{0}/api/tags" -f $OllamaPort)) -join "`n"
-    $modelOk = ($tags -match 'qwen|models')
+    $tagsJson = $tags | ConvertFrom-Json
+    $serverOk = ($null -ne $tagsJson.models)
+    if ($serverOk) {
+      foreach ($item in $tagsJson.models) {
+        if ($item.name -eq $Model) { $modelFound = $true; break }
+      }
+    }
   } catch {
-    $modelOk = $false
+    $serverOk = $false
   }
-  Report "本机 Ollama 服务可访问（127.0.0.1:$OllamaPort）" $modelOk `
-    '先启动 Ollama：ollama serve；或改用 DeepSeek Key'
-  if ($modelOk -and $failed.Count -eq 0) {
+  if ($modelFound) {
+    try {
+      $body = @{
+        model = $Model
+        prompt = 'Reply with OK only.'
+        stream = $false
+        options = @{ num_predict = 1 }
+      } | ConvertTo-Json -Depth 6 -Compress
+      $bodyFile = Join-Path $env:TEMP 'zhiyue-preflight-warm.json'
+      [System.IO.File]::WriteAllText($bodyFile, $body, (New-Object System.Text.UTF8Encoding($false)))
+      $warm = (& curl.exe -s -m 90 -H 'Content-Type: application/json' --data-binary "@$bodyFile" ("http://127.0.0.1:{0}/api/generate" -f $OllamaPort)) -join "`n"
+      $warmExit = $LASTEXITCODE
+      Remove-Item -LiteralPath $bodyFile -Force -ErrorAction SilentlyContinue
+      $warmJson = $warm | ConvertFrom-Json
+      $warmOk = ($warmExit -eq 0 -and $null -ne $warmJson.response)
+    } catch {
+      $warmOk = $false
+    }
+  }
+  Report "本机 Ollama 模型已预热（$Model / 127.0.0.1:$OllamaPort）" ($serverOk -and $modelFound -and $warmOk) `
+    "先启动 Ollama；如未安装模型执行 ollama pull $Model；或改用 -SkipOllama + DeepSeek Key"
+  if (($serverOk -and $modelFound -and $warmOk) -and $failed.Count -eq 0) {
     & $Hdc -t $Device rport ("tcp:{0} tcp:{0}" -f $OllamaPort) | Out-Null
     Start-Sleep -Milliseconds 500
     $ports = (& $Hdc -t $Device fport ls) -join ' '

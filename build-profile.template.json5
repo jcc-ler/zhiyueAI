@@ -1,56 +1,34 @@
 {
   /*
-   * 签名配置模板（P0-02）
+   * 知跃 AI 脱敏构建配置模板（用于交付包/新机器打开工程）
    *
-   * 这个文件不含任何真实密钥，用来给"换一台机器/新同学加入"提供可复现的参考。
+   * 本文件不含签名材料、签名口令或机器绝对路径。
+   * 仓库根 build-profile.json5 同样是脱敏版本；本机签名只放在
+   * 被 .gitignore 排除的 build-profile.local.json5 中。
+   * tools/build-check.ps1 会用本机配置临时覆盖根配置并在构建后恢复。
    *
-   * 使用方式（二选一）：
-   *   A. 推荐：用 DevEco Studio 自动生成调试签名
-   *      File > Project Structure > Signing Configs > 勾选 Automatically generate signature
-   *      DevEco 会把本机生成的路径与口令写进 build-profile.json5（该文件不随代码交付）。
-   *   B. 手动签名：把自己的 p12 / p7b / cer 放到本机目录（不要放进工程目录），
-   *      把下面 material 里的占位符替换成本机绝对路径；口令只填在本机文件里。
-   *
-   * 注意：
-   *   · 本模板里的 YOUR_ 前缀值不要改成真实口令后再提交；
-   *   · 交付包打包脚本 tools/package-delivery.ps1 会排除 build-profile.json5；
-   *   · 真实密钥一旦进入过压缩包/截图/仓库历史，按 docs/安全与签名配置说明.md 轮换。
+   * DevEco 的 File > Project Structure > Signing Configs 只能用于本机调试，
+   * 不要把写入真实签名的 build-profile.json5 提交到 Git。
    */
   app: {
-    signingConfigs: [
-      {
-        name: 'default',
-        type: 'HarmonyOS',
-        material: {
-          certpath: 'C:\\path\\to\\your\\debug.cer',
-          keyAlias: 'debugKey',
-          keyPassword: 'YOUR_KEY_PASSWORD',
-          profile: 'C:\\path\\to\\your\\debug.p7b',
-          signAlg: 'SHA256withECDSA',
-          storeFile: 'C:\\path\\to\\your\\debug.p12',
-          storePassword: 'YOUR_STORE_PASSWORD'
-        }
-      }
-    ],
     products: [
       {
         name: 'default',
-        signingConfig: 'default',
         targetSdkVersion: '26.0.0',
-        compatibleSdkVersion: '26.0.0',
+        compatibleSdkVersion: '6.0.0(20)',
         runtimeOS: 'HarmonyOS',
         buildOption: {
           strictMode: {
             caseSensitiveCheck: true,
-            useNormalizedOHMUrl: true
-          }
-        }
-      }
+            useNormalizedOHMUrl: true,
+          },
+        },
+      },
     ],
     buildModeSet: [
       { name: 'debug' },
-      { name: 'release' }
-    ]
+      { name: 'release' },
+    ],
   },
   modules: [
     {
@@ -59,9 +37,9 @@
       targets: [
         {
           name: 'default',
-          applyToProducts: ['default']
-        }
-      ]
-    }
-  ]
+          applyToProducts: ['default'],
+        },
+      ],
+    },
+  ],
 }

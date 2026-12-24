@@ -44,35 +44,35 @@ Write-Host "Node 版本：$nodeVersion" -ForegroundColor DarkGray
 
 if (-not $SkipSim) {
   Write-Host '=== [1/2] 算法自检 ===' -ForegroundColor Cyan
-  & node 'tools\sim\run-sim.mjs'
+ & $node --experimental-strip-types 'tools\sim\run-sim.mjs'
   if ($LASTEXITCODE -ne 0) {
     throw "算法自检未通过（退出码 $LASTEXITCODE），已中止构建"
   }
-  & node 'tools\sim\run-modules.mjs'
+  & $node --experimental-strip-types 'tools\sim\run-modules.mjs'
   if ($LASTEXITCODE -ne 0) {
     throw "模块题库自检未通过（退出码 $LASTEXITCODE），已中止构建"
   }
-  & node 'tools\sim\run-import-check.mjs'
+  & $node --experimental-strip-types 'tools\sim\run-import-check.mjs'
   if ($LASTEXITCODE -ne 0) {
     throw "自定义题库自检未通过（退出码 $LASTEXITCODE），已中止构建"
   }
   Write-Host '=== [1/2] 答题提交链自检（P0-01）===' -ForegroundColor Cyan
-  & node 'tools\sim\run-answer-chain.mjs'
+  & $node --experimental-strip-types 'tools\sim\run-answer-chain.mjs'
   if ($LASTEXITCODE -ne 0) {
     throw "答题提交链自检未通过（退出码 $LASTEXITCODE），已中止构建"
   }
   Write-Host '=== [1/2] 数据迁移 / 内容包自检（P1-04 + P1-05）===' -ForegroundColor Cyan
-  & node 'tools\sim\run-data-pipeline.mjs'
+  & $node --experimental-strip-types 'tools\sim\run-data-pipeline.mjs'
   if ($LASTEXITCODE -ne 0) {
     throw "数据迁移 / 内容包自检未通过（退出码 $LASTEXITCODE），已中止构建"
   }
   Write-Host '=== [1/2] 知识检索召回评测（P1-04）===' -ForegroundColor Cyan
-  & node 'tools\sim\run-retrieval-eval.mjs'
+  & $node --experimental-strip-types 'tools\sim\run-retrieval-eval.mjs'
   if ($LASTEXITCODE -ne 0) {
     throw "检索召回评测未通过（退出码 $LASTEXITCODE），已中止构建"
   }
   Write-Host '=== [1/2] Agent 编排自检 ===' -ForegroundColor Cyan
-  & node 'tools\sim\run-agent.mjs'
+  & $node --experimental-strip-types 'tools\sim\run-agent.mjs'
   if ($LASTEXITCODE -ne 0) {
     throw "Agent 编排自检未通过（退出码 $LASTEXITCODE），已中止构建"
   }
@@ -93,6 +93,9 @@ $profile = Join-Path $projectRoot 'build-profile.json5'
 $localProfile = Join-Path $projectRoot 'build-profile.local.json5'
 $profileBackup = $null
 
+if (-not (Test-Path $profile)) {
+  throw "缺少根构建配置 $profile。请使用 Git 中已跟踪的 build-profile.json5；首次自建工程时从 build-profile.template.json5 复制并去掉签名段。"
+}
 
 $hasSigning = $false
 

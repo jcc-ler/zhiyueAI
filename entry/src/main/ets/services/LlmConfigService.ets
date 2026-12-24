@@ -275,7 +275,7 @@ export async function testLlmConnection(
       }),
       expectDataType: http.HttpDataType.STRING,
       connectTimeout: 6000,
-      readTimeout: 20000
+      readTimeout: 60000
     })
     if (response.responseCode < 200 || response.responseCode >= 300) {
       const statusInfo = classifyHttpStatus(response.responseCode)

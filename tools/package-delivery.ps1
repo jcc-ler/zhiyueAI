@@ -9,7 +9,7 @@
 #   2) 用不含秘密的 build-profile.template.json5 覆盖 build-profile.json5；
 #   3) 对 staging 跑严格凭据扫描（WARN 也算不通过），再压成 ZIP。
 #
-# 结论：交付包里只有模板与文档，没有本机口令、私钥路径和机器绝对路径。
+# 结论：交付包里只有脱敏构建配置与文档，没有本机口令、私钥路径和机器绝对路径。
 
 param(
   [string]$Version = (Get-Date -Format 'yyyyMMdd'),
@@ -65,11 +65,11 @@ foreach ($file in $files) {
 }
 Write-Host ("复制 {0} 个文件" -f $copied)
 
-Write-Host '=== [2/3] 用模板替换本机签名配置 ===' -ForegroundColor Cyan
+Write-Host '=== [2/3] 放置脱敏构建配置 ===' -ForegroundColor Cyan
 $template = Join-Path $Root 'build-profile.template.json5'
-if (-not (Test-Path $template)) { throw "缺少签名模板：$template" }
+if (-not (Test-Path $template)) { throw "缺少脱敏构建配置模板：$template" }
 Copy-Item -LiteralPath $template -Destination (Join-Path $staging 'build-profile.json5') -Force
-Write-Host 'build-profile.json5 = 模板（无口令、无机器路径）'
+Write-Host 'build-profile.json5 = 脱敏模板（无签名材料/口令）'
 
 Write-Host '=== [3/3] 严格凭据扫描 + 打包 ===' -ForegroundColor Cyan
 & (Join-Path $PSScriptRoot 'secret-scan.ps1') -Root $staging -FailOnWarn

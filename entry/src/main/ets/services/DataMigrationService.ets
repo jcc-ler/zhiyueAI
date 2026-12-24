@@ -167,34 +167,51 @@ export async function migrateLearningData(
  * 生成整库备份，返回备份键名。
  * 只保留最近 MAX_BACKUPS 份，避免 Preferences 越滚越大。
  */
+
 export async function createBackup(
   context: common.UIAbilityContext,
   tag: string = 'manual'
 ): Promise<string> {
-  const store = await preferences.getPreferences(context, STORE_NAME)
-  const all = await store.getAll() as Record<string, string>
-  const data: Record<string, string> = {}
-  const keys: string[] = Object.keys(all)
-  for (let i = 0; i < keys.length; i++) {
-    const key = keys[i]
-    // 备份里不再嵌套备份，避免指数膨胀
-    if (key.indexOf(BACKUP_PREFIX) === 0) {
-      continue
+  try {
+    const store = await preferences.getPreferences(context, STORE_NAME)
+    const all = await store.getAll() as Record<string, string>
+
+    const data: Record<string, string> = {}
+    const keys: string[] = Object.keys(all)
+
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i]
+
+      // 备份里不再嵌套备份，避免指数膨胀
+      if (key.indexOf(BACKUP_PREFIX) === 0) {
+        continue
+      }
+
+      data[key] = all[key] as string
     }
-    data[key] = all[key] as string
+
+    const envelope: BackupEnvelope = {
+      createdAt: Date.now(),
+      version: DATA_VERSION,
+      entryCount: Object.keys(data).length,
+      data: data
+    }
+
+    const backupKey = BACKUP_PREFIX + Date.now() + '_' + tag
+
+    await store.put(backupKey, JSON.stringify(envelope))
+    await store.flush()
+
+    await pruneBackups(context)
+
+    return backupKey
+  } catch (err) {
+    const error = err as BusinessError
+    console.error('创建学习数据备份失败：' + error.message)
+    throw new Error('创建学习数据备份失败：' + error.message)
   }
-  const envelope: BackupEnvelope = {
-    createdAt: Date.now(),
-    version: DATA_VERSION,
-    entryCount: Object.keys(data).length,
-    data: data
-  }
-  const backupKey = BACKUP_PREFIX + Date.now() + '_' + tag
-  await store.put(backupKey, JSON.stringify(envelope))
-  await store.flush()
-  await pruneBackups(context)
-  return backupKey
 }
+
 
 async function pruneBackups(context: common.UIAbilityContext): Promise<void> {
   const store = await preferences.getPreferences(context, STORE_NAME)

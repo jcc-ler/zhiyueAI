@@ -1,0 +1,41 @@
+{
+  /*
+   * 知跃 AI 构建配置（Git 跟踪版本，不含任何签名材料/口令）
+   *
+   * 本机签名只放在被 .gitignore 排除的 build-profile.local.json5；
+   * tools/build-check.ps1 会在构建前临时用本机配置覆盖本文件、构建后恢复。
+   * 不要把真实签名口令写回本文件并提交。
+   */
+  app: {
+    products: [
+      {
+        name: 'default',
+        targetSdkVersion: '26.0.0',
+        compatibleSdkVersion: '6.0.0(20)',
+        runtimeOS: 'HarmonyOS',
+        buildOption: {
+          strictMode: {
+            caseSensitiveCheck: true,
+            useNormalizedOHMUrl: true,
+          },
+        },
+      },
+    ],
+    buildModeSet: [
+      { name: 'debug' },
+      { name: 'release' },
+    ],
+  },
+  modules: [
+    {
+      name: 'entry',
+      srcPath: './entry',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: ['default'],
+        },
+      ],
+    },
+  ],
+}

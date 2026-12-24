@@ -1,0 +1,59 @@
+{
+  /*
+   * 本机签名配置示例（不要直接提交本文件改名后的真实版本）
+   *
+   * 复制为被 .gitignore 排除的 build-profile.local.json5，并替换以下占位符：
+   *   - certpath / profile / storeFile 指向本机用户目录中的证书、profile 与 p12；
+   *   - keyPassword / storePassword 只填在本地文件里，不要写进 Git、截图或文档；
+   *   - keyAlias 与本机创建的别名保持一致。
+   * tools/build-check.ps1 会用本文件生成的本机配置临时覆盖根配置。
+   */
+  app: {
+    signingConfigs: [
+      {
+        name: 'default',
+        type: 'HarmonyOS',
+        material: {
+          certpath: 'C:\\path\\to\\your\\debug.cer',
+          keyAlias: 'debugKey',
+          keyPassword: 'YOUR_KEY_PASSWORD',
+          profile: 'C:\\path\\to\\your\\debug.p7b',
+          signAlg: 'SHA256withECDSA',
+          storeFile: 'C:\\path\\to\\your\\debug.p12',
+          storePassword: 'YOUR_STORE_PASSWORD'
+        }
+      }
+    ],
+    products: [
+      {
+        name: 'default',
+        signingConfig: 'default',
+        targetSdkVersion: '26.0.0',
+        compatibleSdkVersion: '6.0.0(20)',
+        runtimeOS: 'HarmonyOS',
+        buildOption: {
+          strictMode: {
+            caseSensitiveCheck: true,
+            useNormalizedOHMUrl: true
+          }
+        }
+      }
+    ],
+    buildModeSet: [
+      { name: 'debug' },
+      { name: 'release' }
+    ]
+  },
+  modules: [
+    {
+      name: 'entry',
+      srcPath: './entry',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: ['default']
+        }
+      ]
+    }
+  ]
+}

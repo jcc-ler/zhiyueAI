@@ -114,7 +114,7 @@
 | --- | --- |
 | 开发框架 | HarmonyOS NEXT，ArkTS / ArkUI，Stage 模型 |
 | 应用模型 | `UIAbility`（`EntryAbility`）+ `FormExtensionAbility`（`EntryFormAbility`）+ `BackupExtensionAbility`（`EntryBackupAbility`） |
-| 目标 / 兼容 SDK | `26.0.0` / `26.0.0`（`build-profile.json5`） |
+| 目标 / 兼容 SDK | `26.0.0` / `6.0.0(20)`（`build-profile.json5`） |
 | 工程模型版本 | `modelVersion 26.0.0`（`oh-package.json5`） |
 | 设备类型 | phone、tablet（宽度断点 600 / 840vp，支持双栏布局） |
 | 依赖 | `oh-package.json5` 无运行时三方依赖；测试依赖 `@ohos/hypium 1.0.25`、`@ohos/hamock 1.0.0`；TTS 使用 HMS 模块动态导入 |
@@ -204,11 +204,11 @@
 | --- | --- | --- |
 | 操作系统 | Windows 10/11 x64（推荐） | macOS / Linux 亦可用 DevEco Studio，命令需换成对应 shell 写法 |
 | DevEco Studio | **26.0.0 及以上** | 本机安装于 `D:\Dev code\DevEco Studio` |
-| HarmonyOS SDK | **API 26（26.0.0）** | `targetSdkVersion` / `compatibleSdkVersion` 均为 `26.0.0` |
+| HarmonyOS SDK | **API 26（26.0.0）** | `targetSdkVersion` 为 `26.0.0`；`compatibleSdkVersion` 为 `6.0.0(20)`，最低可装在 API 20 设备 |
 | JDK | DevEco 自带 JBR | 路径 `<DevEco>\jbr`，无需单独安装；未设置 `JAVA_HOME` 时构建会报 `spawn java ENOENT` |
 | Node.js | **≥ 22** | `tools/sim/*.mjs` 依赖 Node 原生 TypeScript 类型擦除；本机系统 Node v24.18.0、DevEco 自带 v24.14.1 均可 |
 | PowerShell | 5.1 及以上 | 构建 / 扫描 / 打包脚本均为 `.ps1` |
-| 设备 | HarmonyOS 模拟器或真机（API 26） | 通过 `hdc` 连接，模拟器默认地址 `127.0.0.1:5555` |
+| 设备 | HarmonyOS 模拟器或真机（API 20 及以上） | 通过 `hdc` 连接，模拟器默认地址 `127.0.0.1:5555` |
 | 磁盘 | ≥ 8 GB 空闲 | SDK、`oh_modules` 与构建缓存 |
 
 依赖只用于单元测试（`@ohos/hypium`、`@ohos/hamock`），应用运行时没有三方包依赖。
@@ -683,7 +683,7 @@ z(t) = clamp(log2(实际时长 / 预期时长), -1, 1)
 - 词汇已扩到 6 本词书 / 130 词 / 364 道词汇题，但未按 CET-4 词频扩到千级；词书掌握度是聚合值，不是官方词汇量。
 - 题库为内置题 + 本地模板生成 + 自定义导入（482 道）；题目生成器仍是模板 / 可插拔实现，**Agent 的真实 LLM 用于意图规划、工具选择和回答，不直接生成入库题目**。
 - 自定义题库必须挂在已有 12 个知识点上；导入题不新增知识点，也不改变图谱结构。
-- 服务卡片需要用户手动添加；本轮以通知作为系统能力的主验收项，卡片建议在目标设备再走一遍。
+- 服务卡片/TTS 已在模拟器登记证据；卡片点击的等价路由已验证，真机手点和纯英文音色仍建议答辩前确认一次，通知为系统能力主验收项。
 - 自由练习不替用户做前置替换；若所选模块题量不足，会按实际题量生成并在理由中说明。
 - 学习状态、BKT、错题、计划保存在本机；启用云端模型后，当前提问和必要的工具结果会发送给模型提供方，**不是"所有数据都不出设备"**。
 - 本版本没有跨设备流转 / 分布式数据对象；这是主动范围取舍，完整论证见 [选题论证](docs/选题论证.md)。
@@ -701,7 +701,8 @@ z(t) = clamp(log2(实际时长 / 预期时长), -1, 1)
 | --- | --- | --- |
 | `build-profile.json5` | 产品、SDK 版本、模块、构建模式（`debug` / `release`）；**提交版本不含签名** | 是 |
 | `build-profile.local.json5` | 本机签名配置（`signingConfigs` + `signingConfig` 绑定），`build-check.ps1` 构建时临时启用 | 否（`.gitignore`） |
-| `build-profile.template.json5` | 交付包使用的无秘密模板 | 是 |
+| `build-profile.local.example.json5` | 本机签名配置示例，只含占位符，不含真实口令/路径 | 是 |
+| `build-profile.template.json5` | 交付包/新机器使用的脱敏构建模板（不含签名） | 是 |
 | `local.properties` | IDE 生成的本地 SDK 路径 | 否 |
 | `code-linter.json5` | Code Linter 规则（含安全类规则） | 是 |
 
@@ -776,7 +777,7 @@ z(t) = clamp(log2(实际时长 / 预期时长), -1, 1)
 | 脚本 | 用途 |
 | --- | --- |
 | `tools\build-check.ps1` | 7 组自检 + 构建 HAP（`-SkipSim` / `-AllowUnsigned` / `-DevEcoHome`） |
-| `tools\defense-preflight.ps1` | 答辩上场前自检：设备在线、应用已装、Ollama 可访问并建立 `rport`、应用可启动 |
+| `tools\defense-preflight.ps1` | 答辩上场前自检：设备在线、应用已装、Ollama 模型可预热并建立 `rport`、应用可启动；可用 `-Model` 指定本机模型 |
 | `tools\secret-scan.ps1` | 凭据与敏感信息扫描（HIGH 退出码 1；`-All` 含构建产物，`-FailOnWarn` 严格模式） |
 | `tools\package-delivery.ps1` | 生成不含秘密的交付 ZIP（排除 `.git`、HAP、签名材料与 `build-profile.local.json5`） |
 | `node tools/sim/run-sim.mjs` | 97 项算法自检 + 仿真 |
@@ -992,6 +993,7 @@ powershell -ExecutionPolicy Bypass -File tools\package-delivery.ps1
 
 - **v1.2.0** 新增的 Agent 编排、运行时 LLM 配置、安全存储、AI 设置页、Agent 对话界面、相关测试脚本，以及 `docs/需求文档.md`、`docs/选题论证.md`、`docs/技术实现说明.md`、`docs/测试与验证.md`、`docs/发布准备.md`、演示材料和 PPT 修订，由 AI 编程助手辅助完成；
 - 原有 BKT / EF-BKT / EGS / PF、题库、图谱、提交链、数据迁移与多数历史实验结果来自工程既有实现；
+- 2026-12-24 的 build-profile 可复现修复、模型超时/预热、答辩预检、文档与 PPT 同步由 AI 编程助手辅助完成；提交者需复核关键代码与数字；
 - 提交前请保留 AI 使用范围说明，并逐项复核关键代码，确保能解释 Agent 规划、工具白名单、LLM 配置、安全存储与本地降级；
 - 工程 Git 历史从基线整理开始记录；更早的开发过程如果另有仓库，应合并保留原始记录，不要用补造的提交时间替代。
 

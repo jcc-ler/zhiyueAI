@@ -94,7 +94,7 @@ $localProfile = Join-Path $projectRoot 'build-profile.local.json5'
 $profileBackup = $null
 
 if (-not (Test-Path $profile)) {
-  throw "缺少根构建配置 $profile。请使用 Git 中已跟踪的 build-profile.json5；首次自建工程时从 build-profile.template.json5 复制并去掉签名段。"
+  throw "缺少根构建配置 $profile。请使用 Git 中已跟踪的 build-profile.json5（脱敏模板见 build-profile.template.json5）。"
 }
 
 $hasSigning = $false

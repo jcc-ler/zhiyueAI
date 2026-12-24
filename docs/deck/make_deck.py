@@ -614,7 +614,7 @@ def build():
         ("97 / 97", "算法自检", "覆盖证据、诊断、调度、生成、错因、词汇、周计划、长难句", BLUE),
         ("32 / 32", "Agent 编排测试", "规划 / 工具 / 约束 / 护栏 / HTTP 协议替身", TEAL),
         ("482 道", "题库", "118 语法 + 364 词汇", AMBER),
-        ("3.11 MB", "签名 HAP", "HarmonyOS 7.0 / API 26，已装模拟器", RED),
+        ("2.95 MB", "签名 HAP", "HarmonyOS 7.0 / API 26，已装模拟器", RED),
         ("确定性", "同种子同题单", "演示可复现，回归可自动比对", BLUE),
         ("双模式", "本地工具 / 云端 LLM", "Key 存 AssetStore，无 Key 可降级", TEAL),
     ]
@@ -653,7 +653,7 @@ def build():
         ("0:25", "模型", "测试连接真实请求", TEAL),
         ("1:00", "Agent", "轨迹 + 六工具", AMBER),
         ("1:50", "约束", "“先补语法，3 题”", RED),
-        ("2:20", "练习", "掌握度 21→69", BLUE),
+        ("2:20", "练习", "掌握度 14→58", BLUE),
         ("3:20", "降级", "本地工具 + 通知", TEAL),
     ]
     x = 0.62
@@ -669,7 +669,7 @@ def build():
     card(s, 0.62, 3.55, 5.85, 2.55, WHITE, LINE)
     text(s, 0.86, 3.70, 5.3, 0.3, "设备兜底", 11, BLUE, True)
     paragraphs(s, 0.86, 4.02, 5.3, 1.9, [
-        {"text": "• HAP 已签名，3.11 MB 可直接安装", "size": 10.5, "space_before": 0},
+        {"text": "• HAP 已签名，2.95 MB 可直接安装", "size": 10.5, "space_before": 0},
         {"text": "• run-agent：32 项 Agent 编排测试", "size": 10.5, "space_before": 5},
         {"text": "• 真实模型测试失败时可切本地工具", "size": 10.5, "space_before": 5},
         {"text": "• 通知/卡片提前演示或准备录屏", "size": 10.5, "space_before": 5},
@@ -739,7 +739,7 @@ def build():
         {"text": "• 模拟学习者 ≠ 真人：β / h 仍需真人数据", "size": 10.2, "space_before": 0},
         {"text": "• 真实 LLM 只用本机 1.5B 验证链路；强模型需自己的 Key", "size": 10.2, "space_before": 6},
         {"text": "• 未接小艺意图 / MindSpore；跨设备流转未实现", "size": 10.2, "space_before": 6},
-        {"text": "• 卡片/TTS 需真机复验；本轮主验收是通知", "size": 10.2, "space_before": 6},
+        {"text": "• 卡片/TTS 有模拟器证据；API 20 未单独验证", "size": 10.2, "space_before": 6},
         {"text": "• 题库 482 道 / 130 词，仍需扩词与难度标定", "size": 10.2, "space_before": 6},
     ])
 
@@ -749,7 +749,7 @@ def build():
         {"text": "• 5~10 人真人小样本：验证 β / h 假设", "size": 10.2, "space_before": 0},
         {"text": "• DeepSeek / 多模型对比与回答质量评测", "size": 10.2, "space_before": 6},
         {"text": "• 小艺意图 / MindSpore / 端侧推理", "size": 10.2, "space_before": 6},
-        {"text": "• 服务卡片/TTS 真机复验、会话持久化", "size": 10.2, "space_before": 6},
+        {"text": "• 卡片真机手点、TTS 英文音色、会话持久化", "size": 10.2, "space_before": 6},
         {"text": "• 隐私政策、用户协议、服务端 Key 代理", "size": 10.2, "space_before": 6},
     ])
 
@@ -849,7 +849,7 @@ def build():
          12.5, WHITE, True, spacing=1.35)
 
     text(s, 0.62, 6.62, 12.0, 0.3,
-         "落地边界：无跨设备流转/系统级 AI；卡片、TTS 需真机复验；核心算法可跨平台，已在答辩中主动说明。",
+         "落地边界：无跨设备流转/系统级 AI；API 20 与 TTS 英文音色未单独验证；核心算法可跨平台，已在答辩中主动说明。",
          9.5, MUTED)
     footer(s, 15)
     notes(s, "这页专门回答“鸿蒙特性在哪”。讲系统入口（卡片/通知）、安全凭据（AssetStoreKit）、"
